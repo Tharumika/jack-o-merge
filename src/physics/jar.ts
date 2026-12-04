@@ -5,10 +5,10 @@ export const JAR = {
   width: 480,
   height: 720,
   /** Inner faces of the walls. */
-  left: 30,
-  right: 450,
+  left: 65,
+  right: 415,
   /** Inner face of the floor. */
-  floor: 690,
+  floor: 650,
   /** Top of the drawn jar. Physics walls go higher so items never escape. */
   rimY: 215,
   /** Doom line (Req 6.1). */
