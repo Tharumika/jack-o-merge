@@ -4,22 +4,66 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="description" content="Jack-o-Merge: drop, merge, and don't wake the dead." />
+    <meta name="color-scheme" content="dark" />
     <title>Jack-o-Merge</title>
     <!-- Empty icon so the browser does not request /favicon.ico; main.ts draws the real one. -->
     <link rel="icon" href="data:," />
   </head>
   <body>
-    <main id="app">
+    <!-- Night sky, drifting fog, and a graveyard skyline behind the whole page. Decorative. -->
+    <div class="backdrop" aria-hidden="true">
+      <div class="backdrop-stars"></div>
+      <div class="fog fog-a"></div>
+      <div class="fog fog-b"></div>
+      <svg class="skyline" viewBox="0 0 1600 240" preserveAspectRatio="xMidYMax slice" focusable="false">
+        <path class="skyline-far" d="M0 150C180 112 360 168 560 138S960 104 1180 146S1480 120 1600 132V240H0Z" />
+        <g class="skyline-far">
+          <path d="M96 148v-26a12 12 0 0 1 24 0v26z" />
+          <path d="M214 142v-34a15 15 0 0 1 30 0v34z" />
+          <path d="M318 150v-40h6v-12h8v12h6v40z" transform="rotate(-6 328 150)" />
+          <path d="M452 146v-22a10 10 0 0 1 20 0v22z" />
+          <path d="M1060 132v-30a13 13 0 0 1 26 0v30z" />
+          <path d="M1166 146v-38h6v-12h8v12h6v38z" />
+          <path d="M1290 142v-24a11 11 0 0 1 22 0v24z" transform="rotate(5 1300 142)" />
+          <path d="M1432 128v-32a14 14 0 0 1 28 0v32z" />
+        </g>
+        <path class="skyline-near" d="M0 196C220 168 400 214 660 188S1120 170 1330 196S1540 182 1600 190V240H0Z" />
+        <g class="skyline-near">
+          <path d="M150 196v-46a20 20 0 0 1 40 0v46z" />
+          <path d="M560 194v-52h9v-16h12v16h9v52z" />
+          <path d="M840 188v-34a16 16 0 0 1 32 0v34z" transform="rotate(-4 856 188)" />
+          <path d="M1240 194v-44a18 18 0 0 1 36 0v44z" />
+        </g>
+        <path
+          class="skyline-tree"
+          d="M1508 192c4-40 2-70-10-100m10 50c14-10 26-30 30-52m-34 22c-16-8-30-24-36-46m40 92c10-6 24-8 36-4m-46-30c-12 0-26-6-34-16"
+        />
+        <path class="skyline-fence" d="M0 222H1600" />
+      </svg>
+    </div>
+
+    <main id="app" class="app">
       <header class="topbar">
-        <h1 class="title">Jack-o-Merge</h1>
-        <div id="hud" class="hud">
-          <div class="stat">
+        <div class="brand">
+          <span class="brand-mark"><i data-icon="ghost"></i></span>
+          <div class="brand-text">
+            <h1 class="title">Jack-o-Merge</h1>
+            <p class="brand-tag">Drop. Merge. Don't wake the dead.</p>
+          </div>
+        </div>
+        <div id="settings" class="settings" role="group" aria-label="Settings"></div>
+      </header>
+
+      <div class="layout">
+        <section id="hud" class="hud panel" aria-label="Score and next item">
+          <div class="stat stat-score">
             <span class="stat-label">Score</span>
             <span id="score" class="stat-value">0</span>
           </div>
-          <div class="stat">
-            <span class="stat-label">Best</span>
+          <div class="stat stat-best">
+            <span class="stat-label"><i data-icon="trophy"></i>Best</span>
             <span id="best" class="stat-value">0</span>
+            <span id="best-badge" class="badge badge-best" hidden><i data-icon="crown"></i>New best</span>
           </div>
           <div class="stat stat-next">
             <span class="stat-label">Next</span>
@@ -28,40 +72,74 @@
               <span id="next-name" class="next-name">Seed</span>
             </span>
           </div>
-        </div>
-        <div id="settings" class="settings" role="group" aria-label="Settings"></div>
-      </header>
+          <ul class="hints" aria-label="Controls">
+            <li><i data-icon="mouse-pointer-click"></i><span>Move to aim, click to drop</span></li>
+            <li><i data-icon="hand"></i><span>Drag to aim, lift to drop</span></li>
+            <li><i data-icon="keyboard"></i><span><kbd>←</kbd> <kbd>→</kbd> aim, <kbd>Space</kbd> drop</span></li>
+          </ul>
+        </section>
 
-      <div id="stage" class="stage">
-        <div class="board">
-          <canvas
-            id="game"
-            role="img"
-            aria-label="The jar. Aim with the mouse, a finger, or the left and right arrow keys. Drop with a click, a tap, or Space."
-          >
-            Jack-o-Merge needs a browser with canvas support.
-          </canvas>
+        <div id="stage" class="stage">
+          <div class="board">
+            <canvas
+              id="game"
+              role="img"
+              aria-label="The jar. Aim with the mouse, a finger, or the left and right arrow keys. Drop with a click, a tap, or Space."
+            >
+              Jack-o-Merge needs a browser with canvas support.
+            </canvas>
 
-          <section id="start-screen" class="overlay" aria-labelledby="start-title">
-            <h2 id="start-title" class="overlay-title">Jack-o-Merge</h2>
-            <p class="tagline">Drop. Merge. Don't wake the dead.</p>
-            <ul class="how-to">
-              <li><span class="how-key">Aim</span><span>mouse, finger, or <kbd>←</kbd> <kbd>→</kbd></span></li>
-              <li><span class="how-key">Drop</span><span>click, tap, or <kbd>Space</kbd></span></li>
-              <li><span class="how-key">Merge</span><span>two of a kind make the next one up</span></li>
-              <li><span class="how-key">Beware</span><span>the dashed doom line</span></li>
-            </ul>
-            <button id="start-button" class="button button-primary" type="button" autofocus>Start</button>
-          </section>
+            <div id="toasts" class="toasts" aria-hidden="true"></div>
+
+            <section id="start-screen" class="overlay" aria-labelledby="start-title">
+              <div class="start-card">
+                <div class="start-art" aria-hidden="true">
+                  <i data-icon="pumpkin-lantern" class="start-lantern"></i>
+                  <i data-icon="ghost" class="start-ghost"></i>
+                </div>
+                <h2 id="start-title" class="overlay-title">Jack-o-Merge</h2>
+                <p class="tagline">Drop. Merge. Don't wake the dead.</p>
+                <ol class="how-to">
+                  <li><span class="how-key">Aim</span><span>mouse, finger, or <kbd>←</kbd> <kbd>→</kbd></span></li>
+                  <li><span class="how-key">Drop</span><span>click, tap, or <kbd>Space</kbd></span></li>
+                  <li><span class="how-key">Merge</span><span>two of a kind make the next one up</span></li>
+                  <li><span class="how-key">Beware</span><span>2 seconds above the doom line wakes the dead</span></li>
+                </ol>
+                <!-- Shown instead of the list on small boards. -->
+                <p class="how-short">Aim, then lift your finger to drop (or <kbd>←</kbd> <kbd>→</kbd> and <kbd>Space</kbd>). Two of a kind merge. Stay below the doom line.</p>
+                <button id="start-button" class="button button-cta" type="button" autofocus>
+                  <i data-icon="pumpkin-lantern"></i><span>Start</span>
+                </button>
+                <p id="start-best" class="start-best" hidden><i data-icon="trophy"></i>Best <span id="start-best-value">0</span></p>
+              </div>
+            </section>
+          </div>
         </div>
+
+        <aside class="guide panel" aria-labelledby="guide-title">
+          <i data-icon="spider-web" class="panel-web"></i>
+          <h2 id="guide-title" class="panel-title"><i data-icon="sparkles"></i>Merge guide</h2>
+          <ol id="guide-list" class="guide-list"></ol>
+          <p class="guide-foot">Two Harvest Moons vanish for <strong>+100</strong></p>
+        </aside>
       </div>
 
       <dialog id="game-over" class="dialog" aria-labelledby="game-over-title">
+        <div class="dialog-art" aria-hidden="true"><i data-icon="skull"></i></div>
         <h2 id="game-over-title" class="overlay-title">The dead have woken</h2>
         <p class="final-label">Final score</p>
         <p id="final-score" class="final-score">0</p>
-        <p class="final-best">Best <span id="final-best">0</span> <span id="new-best" class="new-best" hidden>New best!</span></p>
-        <button id="restart-button" class="button button-primary" type="button">Restart</button>
+        <p class="final-best">
+          <i data-icon="trophy"></i>Best <span id="final-best">0</span>
+          <span id="new-best" class="badge badge-best" hidden><i data-icon="crown"></i>New best!</span>
+        </p>
+        <p class="final-tier">
+          <canvas id="final-tier-art" aria-hidden="true"></canvas>
+          <span>Highest tier: <strong id="final-tier-name">Pumpkin</strong></span>
+        </p>
+        <button id="restart-button" class="button button-cta" type="button">
+          <i data-icon="rotate-ccw"></i><span>Play again</span>
+        </button>
       </dialog>
 
       <div id="announcer" class="visually-hidden" aria-live="polite"></div>

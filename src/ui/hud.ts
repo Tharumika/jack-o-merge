@@ -1,6 +1,8 @@
 // Score, best score, and the Next_Item preview (Req 3.2, 5.1, 5.4).
 import { nameFor, radiusFor, type Level } from '../engine/items';
 import type { SpriteCache } from '../render/itemArt';
+import { countUp, isCalm, pop, popIn } from './motion';
+import { paintSprite } from './sprites';
 
 export interface Hud {
   setScore(score: number, best: number, isNewBest: boolean): void;
@@ -9,57 +11,88 @@ export interface Hud {
   refresh(): void;
 }
 
-/** CSS size of the preview canvas. */
-const PREVIEW_PX = 48;
+/** CSS size of the preview canvas on wide screens. */
+const PREVIEW_PX = 64;
 /** Level 4 (the largest possible next item) fills the preview; smaller items look smaller. */
 const PREVIEW_FILL_RADIUS = radiusFor(4) * 1.12;
 
 export function createHud(sprites: () => SpriteCache): Hud {
   const scoreEl = document.querySelector<HTMLElement>('#score');
+  const scoreStat = scoreEl?.closest('.stat') ?? null;
   const bestEl = document.querySelector<HTMLElement>('#best');
+  const badge = document.querySelector<HTMLElement>('#best-badge');
   const nameEl = document.querySelector<HTMLElement>('#next-name');
   const preview = document.querySelector<HTMLCanvasElement>('#next-preview');
-  const ctx = preview?.getContext('2d') ?? null;
   let next: Level = 1;
-  let lastScore = -1;
+  let shown = 0;
+  let lastBest = -1;
+  let wasNewBest = false;
 
   const drawPreview = (): void => {
-    if (preview === null || ctx === null) return;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const size = Math.round(PREVIEW_PX * dpr);
-    if (preview.width !== size) {
-      preview.width = preview.height = size;
-      preview.style.width = preview.style.height = `${PREVIEW_PX}px`;
+    if (preview !== null) paintSprite(preview, sprites(), next, PREVIEW_PX, PREVIEW_FILL_RADIUS);
+  };
+
+  /** Gains this close together share one chip, so a merge chain shows one growing total. */
+  const GAIN_JOIN_MS = 350;
+  let chip: HTMLElement | null = null;
+  let chipSum = 0;
+  let chipAt = -Infinity;
+
+  /** "+N" that floats up beside the score. CSS hides it in calm mode and on phones. */
+  const floatGain = (gain: number): void => {
+    if (scoreStat === null || isCalm()) return;
+    const now = performance.now();
+    if (chip !== null && now - chipAt < GAIN_JOIN_MS) {
+      chipSum += gain;
+      chip.textContent = `+${chipSum}`;
+      return;
     }
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.clearRect(0, 0, size, size);
-    const s = sprites().get(next);
-    const k = size / 2 / PREVIEW_FILL_RADIUS; // device px per logical unit
-    const half = s.half * k;
-    ctx.drawImage(s.canvas, size / 2 - half, size / 2 - half, half * 2, half * 2);
+    chip?.remove();
+    const el = document.createElement('span');
+    el.className = 'score-gain';
+    el.setAttribute('aria-hidden', 'true');
+    el.textContent = `+${gain}`;
+    const drop = (): void => {
+      el.remove();
+      if (chip === el) chip = null;
+    };
+    el.addEventListener('animationend', drop);
+    window.setTimeout(drop, 1200); // in case animationend never fires
+    scoreStat.append(el);
+    chip = el;
+    chipSum = gain;
+    chipAt = now;
   };
 
   return {
     setScore(score, best, isNewBest) {
-      if (scoreEl !== null && score !== lastScore) {
-        scoreEl.textContent = String(score);
-        // Restart the bump animation (CSS disables it for reduced motion and Plain mode).
-        scoreEl.classList.remove('bump');
-        if (score > 0) {
-          void scoreEl.offsetWidth;
-          scoreEl.classList.add('bump');
+      if (scoreEl !== null && score !== shown) {
+        if (score > shown) {
+          floatGain(score - shown);
+          countUp(scoreEl, shown, score);
+          pop(scoreEl, 1.12);
+        } else {
+          countUp(scoreEl, score, score); // a new Run: jump straight to 0
         }
+        shown = score;
       }
-      lastScore = score;
-      if (bestEl !== null) {
+      if (bestEl !== null && best !== lastBest) {
         bestEl.textContent = String(best);
-        bestEl.classList.toggle('is-new-best', isNewBest);
+        lastBest = best;
       }
+      bestEl?.classList.toggle('is-new-best', isNewBest);
+      if (badge !== null) {
+        badge.hidden = !isNewBest;
+        if (isNewBest && !wasNewBest) popIn(badge);
+      }
+      wasNewBest = isNewBest;
     },
     setNext(level) {
+      const changed = level !== next;
       next = level;
       if (nameEl !== null) nameEl.textContent = nameFor(level);
       drawPreview();
+      if (changed && preview !== null) popIn(preview);
     },
     refresh: drawPreview,
   };

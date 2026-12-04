@@ -1,5 +1,6 @@
 // Plain mode and sound toggles, plus the system reduced-motion preference (Req 7.1 to 7.4).
 import type { KeyValueStore } from '../engine/score';
+import { icon, type IconName } from '../icons';
 
 export const SETTINGS_KEY = 'jack-o-merge:settings';
 
@@ -45,16 +46,30 @@ function writeStored(store: KeyValueStore | null, s: Stored): void {
   }
 }
 
-function toggleButton(label: string, onToggle: () => void): { el: HTMLButtonElement; set(on: boolean): void } {
+/**
+ * A pill toggle: icon, label, and a switch. The state shows as the knob's position and the
+ * icon, not only as color, and aria-pressed announces it.
+ */
+function toggleButton(
+  label: string,
+  icons: { readonly on: IconName; readonly off: IconName },
+  iconClass: string,
+  onToggle: () => void,
+): { el: HTMLButtonElement; set(on: boolean): void } {
   const el = document.createElement('button');
   el.type = 'button';
-  el.className = 'button toggle';
+  el.className = 'toggle';
   const text = document.createElement('span');
+  text.className = 'toggle-label';
   text.textContent = label;
-  const badge = document.createElement('span');
-  badge.className = 'toggle-state';
-  badge.setAttribute('aria-hidden', 'true'); // aria-pressed already announces the state
-  el.append(text, badge);
+  const track = document.createElement('span');
+  track.className = 'switch';
+  track.setAttribute('aria-hidden', 'true');
+  const knob = document.createElement('span');
+  knob.className = 'switch-knob';
+  track.append(knob);
+  let glyph = icon(icons.off, `icon ${iconClass}`);
+  el.append(glyph, text, track);
   el.addEventListener('click', (e) => {
     onToggle();
     // After a mouse or touch click, give focus back to the page so Space drops again.
@@ -64,7 +79,9 @@ function toggleButton(label: string, onToggle: () => void): { el: HTMLButtonElem
     el,
     set(on) {
       el.setAttribute('aria-pressed', String(on));
-      badge.textContent = on ? 'On' : 'Off'; // state in text, not only color
+      const next = icon(on ? icons.on : icons.off, `icon ${iconClass}`);
+      glyph.replaceWith(next);
+      glyph = next;
     },
   };
 }
@@ -88,12 +105,12 @@ export function createSettings(
     onChange(current());
   };
 
-  const plainButton = toggleButton('Plain mode', () => {
+  const plainButton = toggleButton('Plain mode', { on: 'contrast', off: 'contrast' }, 'icon-plain', () => {
     stored = { ...stored, plain: !stored.plain };
     writeStored(store, stored);
     apply();
   });
-  const soundButton = toggleButton('Sound', () => {
+  const soundButton = toggleButton('Sound', { on: 'volume-2', off: 'volume-x' }, 'icon-sound', () => {
     stored = { ...stored, muted: !stored.muted };
     writeStored(store, stored);
     apply();

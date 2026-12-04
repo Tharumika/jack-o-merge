@@ -1,4 +1,5 @@
-/* Base styles. Colors come only from tokens.css (see .kiro/steering/design-system.md). */
+/* Base styles. Colors come only from tokens.css (see .kiro/steering/design-system.md).
+   Spacing is on the 8px grid; panels use 12px radius and pills 999px. */
 *,
 *::before,
 *::after {
@@ -9,18 +10,129 @@ html,
 body {
   margin: 0;
   min-height: 100%;
-  background: var(--void);
   color: var(--text);
   font-family: 'Inter', system-ui, sans-serif;
   font-size: 16px;
   line-height: 1.5;
 }
 
-body {
-  overflow-x: hidden;
+html {
+  background: var(--void);
 }
 
-#app {
+body {
+  overflow-x: hidden;
+  background:
+    radial-gradient(120% 60% at 50% -12%, color-mix(in srgb, var(--primary) 26%, transparent), transparent 62%),
+    radial-gradient(50% 36% at 88% 6%, color-mix(in srgb, var(--glow) 10%, transparent), transparent 70%),
+    linear-gradient(to bottom, var(--deep), var(--void) 72%);
+  background-attachment: fixed;
+}
+
+.icon {
+  display: inline-block;
+  flex: none;
+  width: 1.25em;
+  height: 1.25em;
+  vertical-align: -0.25em;
+}
+
+/* ---------- Backdrop: stars, fog, graveyard skyline ---------- */
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.backdrop-stars {
+  position: absolute;
+  inset: 0 0 30% 0;
+  background-image:
+    radial-gradient(1.5px 1.5px at 24px 32px, var(--text), transparent),
+    radial-gradient(1px 1px at 120px 88px, var(--glow), transparent),
+    radial-gradient(1px 1px at 208px 24px, var(--text), transparent),
+    radial-gradient(1.5px 1.5px at 296px 152px, var(--muted), transparent),
+    radial-gradient(1px 1px at 64px 200px, var(--glow), transparent),
+    radial-gradient(1px 1px at 336px 56px, var(--text), transparent),
+    radial-gradient(1px 1px at 168px 232px, var(--muted), transparent);
+  background-size: 360px 264px;
+  opacity: 0.55;
+  -webkit-mask-image: linear-gradient(to bottom, black, transparent);
+  mask-image: linear-gradient(to bottom, black, transparent);
+  animation: twinkle 7s ease-in-out infinite alternate;
+}
+
+@keyframes twinkle {
+  to {
+    opacity: 0.85;
+  }
+}
+
+.fog {
+  position: absolute;
+  left: -20%;
+  width: 140%;
+  height: 40%;
+  bottom: 8%;
+  background: radial-gradient(50% 50% at 50% 50%, color-mix(in srgb, var(--muted) 11%, transparent), transparent 72%);
+  animation: drift 48s ease-in-out infinite alternate;
+}
+
+.fog-b {
+  bottom: -8%;
+  height: 32%;
+  opacity: 0.8;
+  animation-duration: 64s;
+  animation-direction: alternate-reverse;
+}
+
+@keyframes drift {
+  from {
+    transform: translateX(-6%);
+  }
+  to {
+    transform: translateX(6%);
+  }
+}
+
+.skyline {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 200px;
+}
+
+.skyline-far {
+  fill: color-mix(in srgb, var(--surface) 72%, var(--void));
+}
+
+.skyline-near {
+  fill: color-mix(in srgb, var(--deep) 60%, var(--void));
+}
+
+.skyline-tree {
+  fill: none;
+  stroke: color-mix(in srgb, var(--deep) 60%, var(--void));
+  stroke-width: 7;
+  stroke-linecap: round;
+}
+
+.skyline-fence {
+  fill: none;
+  stroke: color-mix(in srgb, var(--deep) 60%, var(--void));
+  stroke-width: 24;
+  stroke-dasharray: 3 13;
+}
+
+/* ---------- App shell and header ---------- */
+
+.app {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -30,8 +142,6 @@ body {
   min-height: 100dvh;
 }
 
-/* ---------- Header and HUD ---------- */
-
 .topbar {
   display: flex;
   flex-wrap: wrap;
@@ -39,8 +149,63 @@ body {
   justify-content: space-between;
   gap: 8px 16px;
   width: 100%;
-  max-width: 1040px;
+  max-width: 1200px;
 }
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.brand-mark {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 999px;
+  color: var(--text);
+  background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--ecto) 22%, var(--surface)), var(--deep) 72%);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--ecto) 30%, transparent),
+    0 0 24px color-mix(in srgb, var(--ecto) 28%, transparent);
+}
+
+.brand-mark .icon {
+  width: 28px;
+  height: 28px;
+  animation: bob 3.2s ease-in-out infinite alternate;
+}
+
+@keyframes bob {
+  from {
+    transform: translateY(2px) rotate(-4deg);
+  }
+  to {
+    transform: translateY(-3px) rotate(4deg);
+  }
+}
+
+.title {
+  margin: 0;
+  font-family: 'Pirata One', serif;
+  font-weight: 400;
+  font-size: 2.25rem;
+  line-height: 1;
+  color: var(--glow);
+  background: linear-gradient(180deg, var(--text) 8%, var(--glow) 92%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.brand-tag {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+/* ---------- Settings toggles ---------- */
 
 .settings {
   display: flex;
@@ -51,218 +216,298 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  min-height: 48px;
+  padding: 8px 16px;
+  border: none;
+  border-radius: 999px;
+  font: inherit;
+  font-weight: 600;
   white-space: nowrap;
-  padding: 8px 8px 8px 16px;
-  font-size: 0.875rem;
   color: var(--text);
-  background: var(--surface);
-  box-shadow: 0 0 0 1px var(--border);
+  cursor: pointer;
+  background: color-mix(in srgb, var(--surface) 78%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--glow) 22%, transparent);
+  transition: background 150ms ease, box-shadow 150ms ease;
 }
 
 .toggle:hover {
   background: var(--raised);
 }
 
-.toggle-state {
-  min-width: 3em;
-  padding: 2px 8px;
-  border-radius: 999px;
-  font-size: 0.75rem;
-  text-align: center;
-  color: var(--muted);
-  background: var(--deep);
-}
-
-.toggle[aria-pressed='true'] {
-  box-shadow: 0 0 0 2px var(--glow);
-}
-
-.toggle[aria-pressed='true'] .toggle-state {
-  color: var(--void);
-  background: var(--ecto);
-}
-
-.title {
-  margin: 0;
-  font-family: 'Pirata One', serif;
-  font-weight: 400;
-  font-size: 2rem;
-  line-height: 1.1;
+.toggle .icon {
+  width: 20px;
+  height: 20px;
   color: var(--glow);
 }
 
+.switch {
+  position: relative;
+  width: 40px;
+  height: 24px;
+  border-radius: 999px;
+  background: var(--deep);
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+
+.switch-knob {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  background: var(--muted);
+  transition: transform 180ms ease, background 180ms ease;
+}
+
+/* State shows as knob position and icon, not only color; aria-pressed announces it. */
+.toggle[aria-pressed='true'] .switch {
+  background: color-mix(in srgb, var(--ecto) 28%, var(--deep));
+  box-shadow: inset 0 0 0 1px var(--ecto);
+}
+
+.toggle[aria-pressed='true'] .switch-knob {
+  transform: translateX(16px);
+  background: var(--ecto);
+}
+
+/* The sound waves breathe while sound is on (0.6 Hz, gentle). */
+.toggle[aria-pressed='true'] .icon-sound path:nth-child(n + 2) {
+  animation: wave 1.6s ease-in-out infinite;
+}
+
+.toggle[aria-pressed='true'] .icon-sound path:nth-child(3) {
+  animation-delay: 0.25s;
+}
+
+@keyframes wave {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.toggle:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+
+.toggle:disabled:hover {
+  background: color-mix(in srgb, var(--surface) 78%, transparent);
+}
+
+/* ---------- Layout and panels ---------- */
+
+.layout {
+  display: grid;
+  grid-template-columns: 248px minmax(0, 1fr) 264px;
+  grid-template-areas: 'hud stage guide';
+  align-items: start;
+  gap: 24px;
+  width: 100%;
+  max-width: 1200px;
+}
+
 .hud {
+  grid-area: hud;
+}
+
+.stage {
+  grid-area: stage;
+}
+
+.guide {
+  grid-area: guide;
+}
+
+.panel {
+  position: relative;
+  padding: 16px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--surface) 74%, transparent);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--glow) 16%, transparent),
+    0 24px 48px color-mix(in srgb, var(--void) 55%, transparent);
+  overflow: hidden;
+}
+
+.panel-title {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 8px;
-}
-
-.stat {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  min-width: 64px;
-  padding: 4px 12px;
-  border-radius: 12px;
-  background: var(--surface);
-  box-shadow: 0 0 0 1px var(--border);
-}
-
-.stat-label {
-  font-size: 0.75rem;
+  margin: 0 0 8px;
+  font-size: 0.875rem;
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--muted);
 }
 
+.panel-title .icon {
+  width: 18px;
+  height: 18px;
+  color: var(--glow);
+}
+
+/* Lorc's spider web hangs in the panel's top right corner. */
+.panel-web {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  width: 104px;
+  height: 104px;
+  color: var(--muted);
+  opacity: 0.14;
+  transform: scaleX(-1);
+}
+
+/* ---------- HUD ---------- */
+
+.hud {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.stat {
+  position: relative;
+  display: grid;
+  justify-items: start;
+}
+
+.stat-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.stat-label .icon {
+  width: 16px;
+  height: 16px;
+  color: var(--glow);
+}
+
 .stat-value {
   font-weight: 600;
-  font-size: 1.25rem;
-  line-height: 1.3;
+  font-size: 2rem;
+  line-height: 1.2;
   font-variant-numeric: tabular-nums; /* Req 5.1 */
   color: var(--text);
 }
 
-#score {
+.stat-score .stat-value {
+  font-size: 3rem;
+  line-height: 1.1;
   color: var(--pumpkin);
+  text-shadow: 0 0 24px color-mix(in srgb, var(--pumpkin) 45%, transparent);
 }
 
 .stat-value.is-new-best {
   color: var(--ecto);
 }
 
-.stat-value.bump {
-  animation: bump 220ms ease-out;
+/* "+N" that floats up from the score on every gain. */
+.score-gain {
+  position: absolute;
+  right: 0;
+  top: 32px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--ecto);
+  pointer-events: none;
+  animation: gain 900ms ease-out forwards;
 }
 
-@keyframes bump {
-  0% {
-    transform: scale(1);
+@keyframes gain {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
   }
-  40% {
-    transform: scale(1.18);
+  20% {
+    opacity: 1;
   }
-  100% {
-    transform: scale(1);
+  to {
+    opacity: 0;
+    transform: translateY(-24px);
   }
 }
 
-.stat-next {
-  flex-direction: row;
-  gap: 8px;
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 8px;
+  border-radius: 999px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.75;
 }
 
-.stat-next .stat-label {
-  writing-mode: vertical-rl;
-  transform: rotate(180deg);
+.badge .icon {
+  width: 14px;
+  height: 14px;
+}
+
+.badge[hidden] {
+  display: none;
+}
+
+/* --void on --ecto is 15:1. */
+.badge-best {
+  color: var(--void);
+  background: var(--ecto);
+  box-shadow: 0 0 16px color-mix(in srgb, var(--ecto) 45%, transparent);
 }
 
 .next-item {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 16px;
+  margin-top: 8px;
 }
 
 #next-preview {
   display: block;
-  width: 48px;
-  height: 48px;
+  width: 64px;
+  height: 64px;
+  border-radius: 12px;
+  background: radial-gradient(circle at 50% 45%, var(--raised), var(--deep) 75%);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--glow) 18%, transparent);
 }
 
 .next-name {
-  min-width: 7.5em;
-  font-size: 0.875rem;
+  font-size: 1.125rem;
   font-weight: 600;
   color: var(--text);
 }
 
-/* ---------- Stage ---------- */
-
-.stage {
-  display: flex;
-  justify-content: center;
-  width: 100%;
-  flex: 1;
-}
-
-.board {
-  position: relative;
-  align-self: flex-start;
-}
-
-#game {
-  display: block;
-  max-width: 100%;
-  background: var(--deep);
-  border-radius: 12px;
-  /* No browser scroll or zoom gestures over the Play_Area (Req 8.6). */
-  touch-action: none;
-  user-select: none;
-  -webkit-user-select: none;
-  -webkit-tap-highlight-color: transparent;
-}
-
-/* ---------- Start screen and dialog ---------- */
-
-.overlay {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 16px;
-  padding: 24px;
-  border-radius: 12px;
-  text-align: center;
-  background: color-mix(in srgb, var(--void) 78%, transparent);
-  /* Never grow past the board, even on the smallest screens. */
-  overflow-y: auto;
-}
-
-.overlay[hidden] {
-  display: none;
-}
-
-.overlay-title {
-  margin: 0;
-  font-family: 'Pirata One', serif;
-  font-weight: 400;
-  font-size: clamp(2.5rem, 9vw, 4rem);
-  line-height: 1;
-  color: var(--glow);
-  text-shadow: 0 0 24px color-mix(in srgb, var(--primary) 60%, transparent);
-}
-
-.tagline {
-  margin: 0;
-  font-size: 1.125rem;
-  font-weight: 600;
-  color: var(--pumpkin);
-}
-
-.how-to {
-  margin: 0;
-  padding: 16px;
-  list-style: none;
+.hints {
   display: grid;
   gap: 8px;
-  text-align: left;
-  border-radius: 12px;
-  background: var(--surface);
-  box-shadow: 0 0 0 1px var(--border);
+  margin: 0;
+  padding: 16px 0 0;
+  list-style: none;
+  color: var(--muted);
+  border-top: 1px solid color-mix(in srgb, var(--glow) 14%, transparent);
 }
 
-.how-to li {
+.hints li {
   display: grid;
-  grid-template-columns: 4.5em 1fr;
-  column-gap: 8px;
-  align-items: baseline;
+  grid-template-columns: 24px 1fr;
+  align-items: center;
+  gap: 8px;
 }
 
-.how-key {
-  font-weight: 600;
+.hints .icon {
+  width: 20px;
+  height: 20px;
   color: var(--glow);
 }
 
@@ -279,24 +524,376 @@ kbd {
   box-shadow: 0 1px 0 1px var(--border);
 }
 
+/* ---------- Stage ---------- */
+
+.stage {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
+}
+
+.board {
+  position: relative;
+  align-self: flex-start;
+  border-radius: 12px;
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--glow) 18%, transparent),
+    0 0 48px color-mix(in srgb, var(--primary) 22%, transparent),
+    0 32px 64px color-mix(in srgb, var(--void) 70%, transparent);
+}
+
+#game {
+  display: block;
+  max-width: 100%;
+  background: var(--deep);
+  border-radius: 12px;
+  /* No browser scroll or zoom gestures over the Play_Area (Req 8.6). */
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ---------- Milestone toasts ---------- */
+
+.toasts {
+  position: absolute;
+  top: 26%;
+  left: 0;
+  right: 0;
+  z-index: 2;
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 0 16px;
+  pointer-events: none;
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 8px 24px 8px 8px;
+  border-radius: 999px;
+  color: var(--text);
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--ecto) 40%, transparent),
+    0 0 32px color-mix(in srgb, var(--primary) 45%, transparent);
+}
+
+.toast canvas {
+  width: 48px;
+  height: 48px;
+}
+
+.toast-kicker {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ecto);
+}
+
+.toast-name {
+  display: block;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+/* ---------- Start screen ---------- */
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  border-radius: 12px;
+  text-align: center;
+  background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--void) 45%, transparent), color-mix(in srgb, var(--void) 82%, transparent));
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+  /* Never grow past the board, even on the smallest screens. */
+  overflow-y: auto;
+}
+
+.overlay[hidden] {
+  display: none;
+}
+
+.start-card {
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+  width: min(100%, 400px);
+  padding: 24px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--surface) 80%, transparent);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--glow) 22%, transparent),
+    0 0 64px color-mix(in srgb, var(--primary) 30%, transparent);
+}
+
+.start-art {
+  position: relative;
+  width: 88px;
+  height: 88px;
+}
+
+.start-lantern {
+  width: 88px;
+  height: 88px;
+  color: var(--pumpkin);
+  filter: drop-shadow(0 0 16px color-mix(in srgb, var(--pumpkin) 60%, transparent));
+  animation: float 4s ease-in-out infinite alternate;
+}
+
+.start-ghost {
+  position: absolute;
+  top: -8px;
+  right: -40px;
+  width: 40px;
+  height: 40px;
+  color: var(--text);
+  filter: drop-shadow(0 0 12px color-mix(in srgb, var(--ecto) 70%, transparent));
+  animation: float 3s ease-in-out infinite alternate-reverse;
+}
+
+@keyframes float {
+  from {
+    transform: translateY(4px);
+  }
+  to {
+    transform: translateY(-6px);
+  }
+}
+
+.overlay-title {
+  margin: 0;
+  font-family: 'Pirata One', serif;
+  font-weight: 400;
+  font-size: clamp(2.5rem, 7vw, 3.5rem);
+  line-height: 1;
+  color: var(--glow);
+  background: linear-gradient(180deg, var(--text) 10%, var(--glow) 90%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 0 16px color-mix(in srgb, var(--primary) 55%, transparent));
+}
+
+.tagline {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: var(--pumpkin);
+}
+
+.how-to {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+  margin: 0;
+  padding: 16px;
+  list-style: none;
+  text-align: left;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--deep) 80%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--glow) 14%, transparent);
+}
+
+.how-to li {
+  display: grid;
+  grid-template-columns: 4.5em 1fr;
+  column-gap: 8px;
+  align-items: baseline;
+}
+
+.how-key {
+  font-weight: 600;
+  color: var(--glow);
+}
+
+.how-short {
+  display: none;
+  margin: 0;
+  color: var(--text);
+}
+
+.start-best {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.start-best[hidden] {
+  display: none;
+}
+
+.start-best .icon {
+  width: 18px;
+  height: 18px;
+  color: var(--glow);
+}
+
+/* ---------- Merge guide ---------- */
+
+.guide-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.guide-item {
+  position: relative;
+  display: grid;
+  grid-template-columns: 40px 1fr 24px;
+  align-items: center;
+  gap: 16px;
+  min-height: 48px;
+  padding: 4px 8px;
+  border-radius: 12px;
+  transition: background 200ms ease, box-shadow 200ms ease;
+}
+
+/* The chain: a short line joins each tier to the next one. */
+.guide-item:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  left: 27px;
+  bottom: -9px;
+  width: 2px;
+  height: 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--glow) 35%, transparent);
+}
+
+.guide-art {
+  width: 40px;
+  height: 40px;
+  transition: filter 300ms ease;
+}
+
+.guide-name {
+  display: block;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.guide-sub {
+  display: block;
+  font-size: 0.875rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.guide-state {
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+}
+
+.guide-state .icon {
+  width: 18px;
+  height: 18px;
+}
+
+.guide-item.is-locked .guide-art {
+  filter: grayscale(0.85) brightness(0.55);
+}
+
+.guide-item.is-locked .guide-name {
+  color: var(--muted);
+}
+
+.guide-item.is-reached .guide-state {
+  color: var(--ecto);
+}
+
+.guide-item.is-top {
+  background: color-mix(in srgb, var(--primary) 20%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--glow) 45%, transparent);
+}
+
+/* A ring bursts out of a tier the moment it is first reached. */
+.guide-item.just-reached::before {
+  content: '';
+  position: absolute;
+  left: 8px;
+  top: 50%;
+  width: 40px;
+  height: 40px;
+  margin-top: -20px;
+  border-radius: 999px;
+  box-shadow: 0 0 0 3px var(--ecto);
+  pointer-events: none;
+  animation: burst 700ms ease-out forwards;
+}
+
+@keyframes burst {
+  from {
+    opacity: 1;
+    transform: scale(0.6);
+  }
+  to {
+    opacity: 0;
+    transform: scale(2.2);
+  }
+}
+
+.guide-foot {
+  margin: 16px 0 0;
+  padding-top: 16px;
+  font-size: 0.875rem;
+  color: var(--muted);
+  border-top: 1px solid color-mix(in srgb, var(--glow) 14%, transparent);
+}
+
+.guide-foot strong {
+  color: var(--ecto);
+}
+
+/* ---------- Game over dialog ---------- */
+
 .dialog {
-  width: min(360px, calc(100vw - 32px));
+  width: min(400px, calc(100vw - 32px));
   padding: 32px 24px;
   border: none;
   border-radius: 12px;
   text-align: center;
   color: var(--text);
-  background: var(--surface);
+  background:
+    radial-gradient(120% 70% at 50% 0%, color-mix(in srgb, var(--danger) 16%, transparent), transparent 70%),
+    var(--surface);
   box-shadow:
-    0 0 0 1px var(--border),
-    0 0 48px color-mix(in srgb, var(--primary) 35%, transparent);
+    0 0 0 1px color-mix(in srgb, var(--danger) 35%, transparent),
+    0 0 64px color-mix(in srgb, var(--primary) 40%, transparent);
 }
 
 .dialog::backdrop {
-  background: color-mix(in srgb, var(--void) 70%, transparent);
+  background: color-mix(in srgb, var(--void) 72%, transparent);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
+
+.dialog-art .icon {
+  width: 56px;
+  height: 56px;
+  color: var(--danger);
+  filter: drop-shadow(0 0 16px color-mix(in srgb, var(--danger) 60%, transparent));
 }
 
 .dialog .overlay-title {
+  margin-top: 8px;
   font-size: 2.5rem;
 }
 
@@ -312,25 +909,55 @@ kbd {
 .final-score {
   margin: 0;
   font-family: 'Pirata One', serif;
-  font-size: 4rem;
+  font-size: 4.5rem;
   line-height: 1.1;
+  font-variant-numeric: tabular-nums;
   color: var(--pumpkin);
+  text-shadow: 0 0 32px color-mix(in srgb, var(--pumpkin) 50%, transparent);
 }
 
 .final-best {
-  margin: 0 0 24px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.final-best > .icon {
+  width: 18px;
+  height: 18px;
+  color: var(--glow);
+}
+
+.final-tier {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 16px 0 24px;
   color: var(--muted);
 }
 
-.new-best {
-  margin-left: 8px;
-  font-weight: 600;
-  color: var(--ecto);
+.final-tier strong {
+  color: var(--text);
+}
+
+#final-tier-art {
+  width: 40px;
+  height: 40px;
 }
 
 /* ---------- Buttons and focus ---------- */
 
 .button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
   min-width: 44px;
   min-height: 44px; /* Req 8.4 */
   padding: 8px 24px;
@@ -341,25 +968,42 @@ kbd {
   cursor: pointer;
 }
 
-.button-primary {
+/* --void on --pumpkin is 8.45:1. */
+.button-cta {
+  min-height: 56px;
+  padding: 8px 32px;
   font-size: 1.125rem;
-  color: var(--text);
-  background: var(--primary-lo);
-  box-shadow: 0 0 16px color-mix(in srgb, var(--primary) 45%, transparent);
+  color: var(--void);
+  background: var(--pumpkin);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--pumpkin) 60%, var(--text)),
+    0 0 24px color-mix(in srgb, var(--pumpkin) 50%, transparent);
   transition: box-shadow 150ms ease, transform 150ms ease;
 }
 
-.button-primary:hover {
-  box-shadow: 0 0 28px color-mix(in srgb, var(--primary) 70%, transparent);
+.button-cta .icon {
+  width: 24px;
+  height: 24px;
 }
 
-.button-primary:active {
+.button-cta:hover {
+  transform: translateY(-1px);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--pumpkin) 60%, var(--text)),
+    0 0 40px color-mix(in srgb, var(--pumpkin) 70%, transparent);
+}
+
+.button-cta:active {
   transform: translateY(1px);
 }
 
 .button:disabled {
   cursor: default;
   opacity: 0.55;
+}
+
+.button-cta:disabled:hover {
+  transform: none;
 }
 
 :focus-visible {
@@ -386,41 +1030,179 @@ kbd {
   color: var(--danger);
 }
 
-/* ---------- Small screens ---------- */
+/* ---------- Tablets: board left, HUD and guide stacked on the right ---------- */
 
-@media (max-width: 560px) {
-  .topbar {
-    justify-content: center;
+@media (max-width: 1023px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr) 248px;
+    grid-template-areas:
+      'stage hud'
+      'stage guide';
+    gap: 16px;
   }
-  .title {
-    font-size: 1.75rem;
+  .hud {
+    gap: 8px;
   }
-  .stat {
-    min-width: 56px;
-    padding: 2px 8px;
+  .hints {
+    display: none;
   }
-  /* The name stays visible on phones too (Req 3.2). */
-  .next-name {
-    min-width: 4.5em;
+  .stat-score .stat-value {
+    font-size: 2.5rem;
+  }
+  .guide-item {
+    min-height: 40px;
+    padding: 0 8px;
+  }
+  .guide-list {
+    gap: 4px;
+  }
+  .guide-item:not(:last-child)::after {
+    display: none;
   }
 }
 
-/* Short or very narrow screens: a compact start screen that fits a small jar. */
-@media (max-height: 700px), (max-width: 360px) {
-  .overlay {
+/* ---------- Phones: HUD row, guide strip, then the board ---------- */
+
+@media (max-width: 639px) {
+  .app {
     gap: 8px;
-    padding: 12px;
+    padding: 8px 8px 16px;
+  }
+  .topbar {
+    flex-wrap: nowrap;
+  }
+  .brand {
+    gap: 8px;
+    min-width: 0;
+  }
+  .brand-mark {
+    width: 40px;
+    height: 40px;
+  }
+  .brand-mark .icon {
+    width: 24px;
+    height: 24px;
+  }
+  .title {
+    font-size: 1.5rem;
+    white-space: nowrap;
+  }
+  .brand-tag {
+    display: none;
+  }
+  .toggle {
+    padding: 8px;
   }
   /* The header already shows the title. */
   #start-title {
     display: none;
   }
-  .toggle {
-    padding: 6px 6px 6px 12px;
-    font-size: 0.8125rem;
+  .start-art,
+  .start-lantern {
+    width: 56px;
+    height: 56px;
   }
-  .stat-next .next-name {
-    min-width: 0;
+  .start-ghost {
+    right: -32px;
+    width: 32px;
+    height: 32px;
+  }
+  /* Icon-only toggles; the text stays as the accessible name. */
+  .toggle-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'hud' 'guide' 'stage';
+    gap: 8px;
+  }
+  .panel {
+    padding: 8px 16px;
+  }
+  .hud {
+    display: grid;
+    grid-template-columns: auto auto 1fr;
+    align-items: center;
+    gap: 16px;
+  }
+  .stat-value {
+    font-size: 1.25rem;
+  }
+  .stat-score .stat-value {
+    font-size: 1.75rem;
+  }
+  .stat-best .badge,
+  .score-gain {
+    display: none;
+  }
+  .stat-next {
+    justify-self: end;
+  }
+  .next-item {
+    gap: 8px;
+    margin-top: 0;
+  }
+  #next-preview {
+    width: 40px;
+    height: 40px;
+  }
+  /* The name stays visible on phones too (Req 3.2). */
+  .next-name {
+    font-size: 1rem;
+  }
+  .guide {
+    padding: 8px;
+  }
+  .guide .panel-title,
+  .guide-foot,
+  .panel-web {
+    display: none;
+  }
+  .guide-list {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: 0;
+  }
+  .guide-item {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    min-height: 0;
+    padding: 2px 0;
+  }
+  .guide-item:not(:last-child)::after {
+    display: none;
+  }
+  .guide-item.just-reached::before {
+    left: 50%;
+    margin-left: -16px;
+    width: 32px;
+    height: 32px;
+    margin-top: -16px;
+  }
+  .guide-art {
+    width: 32px;
+    height: 32px;
+  }
+  .guide-text,
+  .guide-state {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}
+
+/* Small boards (phones, short windows): a compact start card with a one-line hint. */
+@media (max-height: 700px), (max-width: 639px) {
+  .start-card {
+    gap: 8px;
+    padding: 16px;
   }
   .overlay-title {
     font-size: 2.25rem;
@@ -429,33 +1211,103 @@ kbd {
     font-size: 1rem;
   }
   .how-to {
-    padding: 8px 12px;
-    gap: 2px;
-    font-size: 0.875rem;
+    display: none;
+  }
+  .how-short {
+    display: block;
   }
 }
 
-/* ---------- Plain mode: no glow, no motion (Req 7.2) ---------- */
+@media (max-height: 700px) {
+  .start-art,
+  .start-best {
+    display: none;
+  }
+}
 
-.plain .button-primary,
-.plain .button-primary:hover,
-.plain .dialog {
+/* The narrowest phones: drop the brand mark and shrink the switches so the header fits. */
+@media (max-width: 400px) {
+  .brand-mark {
+    display: none;
+  }
+  .title {
+    font-size: 1.375rem;
+  }
+  .switch {
+    width: 32px;
+    height: 20px;
+  }
+  .switch-knob {
+    top: 3px;
+    width: 14px;
+    height: 14px;
+  }
+  .toggle[aria-pressed='true'] .switch-knob {
+    transform: translateX(12px);
+  }
+}
+
+/* Very short phones: give the jar the room and drop the guide strip. */
+@media (max-width: 639px) and (max-height: 600px) {
+  .guide {
+    display: none;
+  }
+}
+
+/* ---------- Plain mode: no glow (Req 7.2) ---------- */
+
+.plain .button-cta,
+.plain .button-cta:hover,
+.plain .dialog,
+.plain .start-card,
+.plain .board,
+.plain .toast,
+.plain .brand-mark,
+.plain .badge-best {
   box-shadow: 0 0 0 1px var(--border);
 }
 
-.plain .overlay-title {
+.plain .dialog {
+  background: var(--surface);
+}
+
+.plain .stat-score .stat-value,
+.plain .final-score {
   text-shadow: none;
 }
 
-.plain .stat-value.bump {
+.plain .overlay-title,
+.plain .start-lantern,
+.plain .start-ghost,
+.plain .dialog-art .icon {
+  filter: none;
+}
+
+/* ---------- Calm: Plain mode or reduced motion, no decorative motion (Req 7.2, 7.4) ---------- */
+
+.calm .backdrop-stars,
+.calm .fog,
+.calm .brand-mark .icon,
+.calm .start-lantern,
+.calm .start-ghost,
+.calm .toggle .icon-sound path {
   animation: none;
 }
 
-.plain .button-primary {
-  transition: none;
+.calm .score-gain {
+  display: none;
 }
 
-/* ---------- Reduced motion (Req 7.4) ---------- */
+.calm .guide-item.just-reached::before {
+  animation: none;
+  opacity: 0;
+}
+
+.calm .button-cta,
+.calm .switch-knob,
+.calm .toggle {
+  transition: none;
+}
 
 @media (prefers-reduced-motion: reduce) {
   *,

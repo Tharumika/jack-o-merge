@@ -1,4 +1,4 @@
-// Entry point: wires engine, physics, rendering, UI, and input.
+// Entry point: wires engine, physics, rendering, audio, UI, and input.
 import '@fontsource/inter/400.css';
 import '@fontsource/inter/600.css';
 import '@fontsource/pirata-one/400.css';
@@ -9,16 +9,20 @@ import { radiusFor } from './engine/items';
 import { createRng, parseSeed, randomSeed, rollSpawnLevel } from './engine/rng';
 import { loadBest, saveBest, type KeyValueStore } from './engine/score';
 import { DANGER_FROM, createGame } from './game';
+import { hydrateIcons } from './icons';
 import { JAR } from './physics/jar';
 import { createPhysicsWorld } from './physics/world';
-import { readPalette } from './render/palette';
+import { createSpriteCache } from './render/itemArt';
+import { readPalette, type Palette } from './render/palette';
 import { createEffects } from './render/particles';
 import { createRenderer, type Renderer } from './render/renderer';
 import { createSynth } from './audio/synth';
 import { createSettings } from './ui/settings';
 import { createGameOverDialog } from './ui/gameOverDialog';
+import { createGuide } from './ui/guide';
 import { createHud } from './ui/hud';
 import { attachInput } from './ui/input';
+import { enterAll, setCalm } from './ui/motion';
 import { createStartScreen } from './ui/startScreen';
 
 /** localStorage can throw on access (blocked storage), so read it defensively (Req 5.6). */
@@ -38,14 +42,14 @@ function showFatal(message: string): void {
   app?.replaceChildren(p);
 }
 
-/** The favicon is the Jack-o'-Lantern sprite, drawn from the tokens like everything else. */
-function setFavicon(r: Renderer): void {
+/** The favicon is the Jack-o'-Lantern art (also in Plain mode), drawn from the tokens. */
+function setFavicon(palette: Palette): void {
   const link = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
   const icon = document.createElement('canvas');
   const ctx = icon.getContext('2d');
   if (link === null || ctx === null) return;
   icon.width = icon.height = 64;
-  const s = r.sprites().get(5);
+  const s = createSpriteCache(palette, 1, false).get(5);
   const k = 64 / (2 * radiusFor(5) * 1.04); // fill the icon with the lantern itself, not its glow
   const half = s.half * k;
   ctx.drawImage(s.canvas, 32 - half, 32 - half, half * 2, half * 2);
@@ -53,6 +57,7 @@ function setFavicon(r: Renderer): void {
 }
 
 function boot(): void {
+  hydrateIcons();
   const canvas = document.querySelector<HTMLCanvasElement>('#game');
   const stage = document.querySelector<HTMLElement>('#stage');
   if (canvas === null || stage === null) return;
@@ -71,9 +76,15 @@ function boot(): void {
   }
   const r = renderer;
   const hud = createHud(r.sprites);
+  const guide = createGuide(
+    document.querySelector<HTMLOListElement>('#guide-list'),
+    document.querySelector<HTMLElement>('#toasts'),
+    document.querySelector<HTMLElement>('#announcer'),
+    r.sprites,
+  );
   let bestAtRunStart = loadBest(storage);
 
-  // Effects and sound only: the game itself never sees settings (Req 7.5).
+  // Effects, sound, and UI motion only: the game itself never sees settings (Req 7.5).
   const settingsEl = document.querySelector<HTMLElement>('#settings');
   if (settingsEl !== null) {
     createSettings(settingsEl, storage, (s) => {
@@ -82,8 +93,10 @@ function boot(): void {
       r.setMode({ glow: !s.plain, plain: s.plain, decor: !calm });
       effects.setMode({ particles: !s.plain, shake: !calm, fog: !calm, gentle: calm, glow: !s.plain });
       synth.setEnabled(!s.plain && !s.muted);
+      setCalm(calm);
       document.documentElement.classList.toggle('plain', s.plain);
       hud.refresh();
+      guide.refresh();
     });
   }
 
@@ -91,22 +104,24 @@ function boot(): void {
   const unlockAudio = (): void => synth.unlock();
   window.addEventListener('pointerdown', unlockAudio, { capture: true });
   window.addEventListener('keydown', unlockAudio, { capture: true });
+  // A soft tick for every button press (the synth stays silent when sound is off).
+  document.addEventListener('click', (e) => {
+    if (e.target instanceof Element && e.target.closest('button')) synth.click();
+  });
 
   // Merges less than CHAIN_MS apart form a chain; each link raises the chime by one step.
   const CHAIN_MS = 1200;
   let chain = 0;
   let lastMergeAt = -Infinity;
-  /** Highest level created this Run, for the one-time milestone sound. */
-  let topLevel = 4;
   let bestCelebrated = false;
 
   const startRun = (): void => {
     dialog.hide();
     startScreen.hide();
     effects.clear();
+    guide.reset();
     chain = 0;
     lastMergeAt = -Infinity;
-    topLevel = 4;
     bestCelebrated = false;
     game.start();
     synth.start();
@@ -130,7 +145,7 @@ function boot(): void {
     };
   }
   const startScreen = createStartScreen(startRun);
-  const dialog = createGameOverDialog(startRun);
+  const dialog = createGameOverDialog(startRun, r.sprites);
 
   const physics = createPhysicsWorld();
   const game = createGame({
@@ -158,10 +173,7 @@ function boot(): void {
         if (m.kind === 'merge') {
           effects.merge(m.spawn.x, m.spawn.y, m.spawn.level, spawnedId, now, parts, m.points);
           synth.merge(m.spawn.level, m.spawn.x, chain);
-          if (m.spawn.level > topLevel) {
-            topLevel = m.spawn.level;
-            synth.milestone(m.spawn.level);
-          }
+          if (guide.reach(m.spawn.level)) synth.milestone(m.spawn.level);
         } else {
           effects.vanish(at.x, at.y, now, parts, m.points);
           synth.vanish(at.x);
@@ -174,7 +186,7 @@ function boot(): void {
         } else if (state === 'over') {
           saveBest(storage, v.best);
           synth.gameOver();
-          dialog.show(v.score, v.best, v.score > bestAtRunStart);
+          dialog.show(v.score, v.best, v.score > bestAtRunStart, guide.top());
         }
       },
     },
@@ -201,17 +213,16 @@ function boot(): void {
     if (isHidden) persist();
   });
 
-  window.addEventListener('resize', () => {
+  const refit = (): void => {
     r.resize();
     hud.refresh();
-  });
+    guide.refresh();
+  };
+  window.addEventListener('resize', refit);
   // Fonts change the header height, which changes the space left for the jar.
-  void document.fonts?.ready.then(() => {
-    r.resize();
-    hud.refresh();
-  });
+  void document.fonts?.ready.then(refit);
 
-  setFavicon(r);
+  setFavicon(palette);
   if (import.meta.env.DEV) {
     // Dev-only hook for headless checks (item count during the stress test).
     Object.assign(window, { __jom: { count: () => physics.count } });
@@ -219,7 +230,9 @@ function boot(): void {
 
   hud.setScore(0, bestAtRunStart, false);
   hud.setNext(game.view().next);
-  startScreen.show();
+  startScreen.show(bestAtRunStart);
+  enterAll(document.querySelectorAll('.topbar, .hud, .guide'), 90);
+  guide.intro();
 
   const loop = (now: number): void => {
     stress(now);
