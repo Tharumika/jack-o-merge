@@ -39,8 +39,11 @@ export interface GameView {
 export interface GameEvents {
   onStateChange?(state: GameState): void;
   onDrop?(level: Level, x: number): void;
-  /** `spawnedId` is the new item's id for merges, null for Harvest Moon vanishes. */
-  onMerge?(result: MergeResult, spawnedId: number | null): void;
+  /**
+   * `spawnedId` is the new item's id for merges, null for Harvest Moon vanishes.
+   * `at` is the midpoint of the two removed items, for effects.
+   */
+  onMerge?(result: MergeResult, spawnedId: number | null, at: { x: number; y: number }): void;
   onScore?(score: number, best: number): void;
 }
 
@@ -106,7 +109,10 @@ export function createGame(opts: GameOptions): Game {
     dropperX = clampX(dropperX, radiusFor(current));
   };
 
-  const applyMerge = (m: MergeResult): void => {
+  const applyMerge = (m: MergeResult, byId: ReadonlyMap<number, ItemSnapshot>): void => {
+    const a = byId.get(m.removed[0]);
+    const b = byId.get(m.removed[1]);
+    const at = a && b ? { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 } : { x: JAR.width / 2, y: JAR.floor };
     for (const id of m.removed) {
       physics.removeItem(id);
       contacts.forget(id);
@@ -119,7 +125,7 @@ export function createGame(opts: GameOptions): Game {
       spawnedId = physics.addItem(m.spawn.level, x, y);
     }
     score = addPoints(score, m.points);
-    events.onMerge?.(m, spawnedId);
+    events.onMerge?.(m, spawnedId, at);
     events.onScore?.(score.score, score.best);
   };
 
@@ -129,8 +135,9 @@ export function createGame(opts: GameOptions): Game {
     physics.step(STEP_MS);
 
     const before = physics.snapshot();
-    const merges = planMerges(contacts.ready(gameTime), new Map(before.map((s) => [s.id, s])));
-    for (const m of merges) applyMerge(m);
+    const byId = new Map(before.map((s) => [s.id, s]));
+    const merges = planMerges(contacts.ready(gameTime), byId);
+    for (const m of merges) applyMerge(m, byId);
     items = merges.length > 0 ? physics.snapshot() : before;
 
     const above = new Set<number>();

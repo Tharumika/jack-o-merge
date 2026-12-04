@@ -11,7 +11,10 @@ import { createGame } from './game';
 import { JAR } from './physics/jar';
 import { createPhysicsWorld } from './physics/world';
 import { readPalette } from './render/palette';
+import { createEffects } from './render/particles';
 import { createRenderer, type Renderer } from './render/renderer';
+import { createSynth } from './audio/synth';
+import { createSettings } from './ui/settings';
 import { createGameOverDialog } from './ui/gameOverDialog';
 import { createHud } from './ui/hud';
 import { attachInput } from './ui/input';
@@ -42,19 +45,41 @@ function boot(): void {
   const storage = safeStorage();
   const fixedSeed = parseSeed(new URLSearchParams(window.location.search).get('seed'));
   const palette = readPalette();
+  const effects = createEffects(palette);
+  const synth = createSynth();
   let renderer: Renderer;
   try {
-    renderer = createRenderer(canvas, palette, stage);
+    renderer = createRenderer(canvas, palette, stage, effects);
   } catch {
     showFatal('Jack-o-Merge needs a browser with canvas support.');
     return;
   }
-  const hud = createHud(renderer.sprites);
+  const r = renderer;
+  const hud = createHud(r.sprites);
   let bestAtRunStart = loadBest(storage);
+
+  // Effects and sound only: the game itself never sees settings (Req 7.5).
+  const settingsEl = document.querySelector<HTMLElement>('#settings');
+  if (settingsEl !== null) {
+    createSettings(settingsEl, storage, (s) => {
+      const calm = s.plain || s.reducedMotion;
+      r.setGlow(!s.plain);
+      effects.setMode({ particles: !s.plain, shake: !calm, fog: !calm, gentle: calm });
+      synth.setEnabled(!s.plain && !s.muted);
+      document.documentElement.classList.toggle('plain', s.plain);
+      hud.refresh();
+    });
+  }
+
+  // The audio context may only start inside a user gesture (Req 7.7).
+  const unlockAudio = (): void => synth.unlock();
+  window.addEventListener('pointerdown', unlockAudio, { capture: true });
+  window.addEventListener('keydown', unlockAudio, { capture: true });
 
   const startRun = (): void => {
     dialog.hide();
     startScreen.hide();
+    effects.clear();
     game.start();
     hud.setNext(game.view().next);
     // Dev-only stress test (Req 9.1): `?stress=60` drops 60 extra items at the start.
@@ -80,13 +105,27 @@ function boot(): void {
     initialBest: bestAtRunStart,
     events: {
       onScore: (score, best) => hud.setScore(score, best, score > bestAtRunStart),
-      onDrop: () => hud.setNext(game.view().next),
+      onDrop: () => {
+        hud.setNext(game.view().next);
+        synth.drop();
+      },
+      onMerge: (m, spawnedId, at) => {
+        const now = performance.now();
+        if (m.kind === 'merge') {
+          effects.merge(m.spawn.x, m.spawn.y, m.spawn.level, spawnedId, now);
+          synth.merge(m.spawn.level);
+        } else {
+          effects.vanish(at.x, at.y, now);
+          synth.vanish();
+        }
+      },
       onStateChange: (state) => {
         const v = game.view();
         if (state === 'playing') {
           bestAtRunStart = v.best;
         } else if (state === 'over') {
           saveBest(storage, v.best);
+          synth.gameOver();
           dialog.show(v.score, v.best, v.score > bestAtRunStart);
         }
       },
@@ -95,7 +134,7 @@ function boot(): void {
 
   const isPlaying = (): boolean => game.view().state === 'playing';
   // Input listens first, so the key that starts a Run never also drops an item.
-  attachInput({ canvas, toLogicalX: renderer.toLogicalX, target: game, isPlaying });
+  attachInput({ canvas, toLogicalX: r.toLogicalX, target: game, isPlaying });
 
   // Enter or Space starts from the title screen even if the Start button lost focus.
   window.addEventListener('keydown', (e) => {
@@ -112,7 +151,6 @@ function boot(): void {
     if (document.visibilityState === 'hidden') persist();
   });
 
-  const r = renderer;
   window.addEventListener('resize', () => {
     r.resize();
     hud.refresh();

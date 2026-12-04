@@ -90,16 +90,16 @@ Tasks marked `*` are optional. Property tests for `src/engine/` are required. Fi
   - [x] 9.4 Load best score at startup; save on game over, `pagehide`, and `visibilitychange`; delete `src/ui/index.ts`
     - _Requirements: 5.5, 5.6_
 
-- [ ] 10. Audio and effects
-  - [ ] 10.1 Create `src/audio/synth.ts`: unlock on first gesture; drop, merge (pitch rises by level), vanish, and game over sounds; no-op fallback; delete `src/audio/index.ts`
+- [x] 10. Audio and effects
+  - [x] 10.1 Create `src/audio/synth.ts`: unlock on first gesture; drop, merge (pitch rises by level), vanish, and game over sounds; no-op fallback; delete `src/audio/index.ts`
     - _Requirements: 7.7, 10.3_
-  - [ ] 10.2 Create `src/render/particles.ts`: merge burst (pool capped at 200), merge pop, shake on level 7 and 8 merges, fog drift
+  - [x] 10.2 Create `src/render/particles.ts`: merge burst (pool capped at 200), merge pop, shake on level 7 and 8 merges, fog drift
     - _Requirements: 9.3, 7.6_
 
-- [ ] 11. Plain mode, mute, and reduced motion
-  - [ ] 11.1 Create `src/ui/settings.ts`: Plain mode and Mute buttons with `aria-pressed`, saved under `jack-o-merge:settings` with safe parsing; live `matchMedia` for reduced motion
+- [x] 11. Plain mode, mute, and reduced motion
+  - [x] 11.1 Create `src/ui/settings.ts`: Plain mode and Mute buttons with `aria-pressed`, saved under `jack-o-merge:settings` with safe parsing; live `matchMedia` for reduced motion
     - _Requirements: 7.1, 7.3, 8.4_
-  - [ ] 11.2 Apply settings to renderer, particles, and synth only; confirm nothing in `src/engine/` or `src/physics/` imports settings
+  - [x] 11.2 Apply settings to renderer, particles, and synth only; confirm nothing in `src/engine/` or `src/physics/` imports settings
     - _Requirements: 7.2, 7.4, 7.5_
   - Commit `feat: audio, plain mode, reduced motion`.
 

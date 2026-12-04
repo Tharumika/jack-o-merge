@@ -3,6 +3,7 @@ import { radiusFor, type Level } from '../engine/items';
 import type { GameView } from '../game';
 import { JAR } from '../physics/jar';
 import { createSpriteCache, type SpriteCache } from './itemArt';
+import type { Effects } from './particles';
 import { css, mix, type Palette } from './palette';
 
 export interface Renderer {
@@ -24,7 +25,12 @@ const ASPECT = JAR.height / JAR.width;
 /**
  * @param fitTo element whose width (and space below its top edge) the canvas fits into.
  */
-export function createRenderer(canvas: HTMLCanvasElement, palette: Palette, fitTo: HTMLElement): Renderer {
+export function createRenderer(
+  canvas: HTMLCanvasElement,
+  palette: Palette,
+  fitTo: HTMLElement,
+  effects: Effects,
+): Renderer {
   const ctx = canvas.getContext('2d');
   if (ctx === null) throw new Error('Canvas 2D is not available');
   const p = palette;
@@ -100,13 +106,14 @@ export function createRenderer(canvas: HTMLCanvasElement, palette: Palette, fitT
     paintBackground();
   };
 
-  const drawItem = (level: Level, x: number, y: number, angle: number, alpha = 1): void => {
+  const drawItem = (level: Level, x: number, y: number, angle: number, alpha = 1, scale = 1): void => {
     const s = sprites.get(level);
+    const h = s.half * scale;
     ctx.save();
     ctx.globalAlpha = alpha;
     ctx.translate(x, y);
     if (angle !== 0) ctx.rotate(angle);
-    ctx.drawImage(s.canvas, -s.half, -s.half, s.half * 2, s.half * 2);
+    ctx.drawImage(s.canvas, -h, -h, h * 2, h * 2);
     ctx.restore();
   };
 
@@ -152,11 +159,24 @@ export function createRenderer(canvas: HTMLCanvasElement, palette: Palette, fitT
   };
 
   const draw = (view: GameView, nowMs: number): void => {
+    const shake = effects.shakeOffset(nowMs);
     ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.drawImage(background, 0, 0);
-    ctx.setTransform(px, 0, 0, px, 0, 0);
+    ctx.fillStyle = css(p.void);
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(background, shake.x * px, shake.y * px);
+    ctx.setTransform(px, 0, 0, px, shake.x * px, shake.y * px);
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(JAR.left, JAR.rimY, JAR.right - JAR.left, JAR.floor - JAR.rimY);
+    ctx.clip();
+    effects.drawFog(ctx, nowMs);
+    ctx.restore();
     drawDoomLine(view, nowMs);
-    for (const it of view.items) drawItem(it.level, it.x, it.y, it.angle);
+    for (const it of view.items) {
+      const pop = effects.pop(it.id, nowMs);
+      drawItem(it.level, it.x, it.y, it.angle, pop.alpha, pop.scale);
+    }
+    effects.drawParticles(ctx, nowMs);
     if (view.state === 'playing') drawDropper(view);
   };
 

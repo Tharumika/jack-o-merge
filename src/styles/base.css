@@ -39,7 +39,46 @@ body {
   justify-content: space-between;
   gap: 8px 16px;
   width: 100%;
-  max-width: 720px;
+  max-width: 1040px;
+}
+
+.settings {
+  display: flex;
+  gap: 8px;
+}
+
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 8px 8px 16px;
+  font-size: 0.875rem;
+  color: var(--text);
+  background: var(--surface);
+  box-shadow: 0 0 0 1px var(--border);
+}
+
+.toggle:hover {
+  background: var(--raised);
+}
+
+.toggle-state {
+  min-width: 3em;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  text-align: center;
+  color: var(--muted);
+  background: var(--deep);
+}
+
+.toggle[aria-pressed='true'] {
+  box-shadow: 0 0 0 2px var(--glow);
+}
+
+.toggle[aria-pressed='true'] .toggle-state {
+  color: var(--void);
+  background: var(--ecto);
 }
 
 .title {
@@ -356,6 +395,26 @@ kbd {
   .next-name {
     min-width: 4.5em;
   }
+}
+
+/* ---------- Plain mode: no glow, no motion (Req 7.2) ---------- */
+
+.plain .button-primary,
+.plain .button-primary:hover,
+.plain .dialog {
+  box-shadow: 0 0 0 1px var(--border);
+}
+
+.plain .overlay-title {
+  text-shadow: none;
+}
+
+.plain .stat-value.bump {
+  animation: none;
+}
+
+.plain .button-primary {
+  transition: none;
 }
 
 /* ---------- Reduced motion (Req 7.4) ---------- */
