@@ -3,7 +3,7 @@
 Notes kept while building, for the Kiroween 2026 write-up. One or two lines per item.
 
 ## Surfaces
-- Kiro IDE (chat, Autopilot mode) for everything so far.
+- Kiro IDE, chat in Autopilot mode, for everything so far. Kiro also used one built-in sub-agent (custom-agent-creator) to write the reviewer agent.
 - _To fill in: CLI / Web / Crew, if used, and how they differed._
 
 ## Specs
@@ -17,17 +17,26 @@ Notes kept while building, for the Kiroween 2026 write-up. One or two lines per 
 - `design-system.md` rule "never hardcode hex" led to `render/palette.ts` reading CSS variables at runtime.
 
 ## Hooks
-- _To fill in after creating "Engine tests on save" and "No hardcoded colors" (guide step C7)._
+- `.kiro/hooks/engine-tests-on-save.json`: on save of `src/engine/**/*.ts`, an agent runs `npm test`, names each failing property, quotes the shrunk fast-check counterexample, and proposes a fix without editing files.
+- `.kiro/hooks/no-hardcoded-colors.json`: on save of a `.ts` or `.css` file under `src/` (except `tokens.css`), an agent lists hex or numeric `rgb()`/`hsl()` colors and suggests the matching token. Builders like `css()` in `palette.ts` are allowed.
+- Both are agent actions, not plain commands, because a PostFileSave command's output is not passed back to the agent; an agent action can read the test output and explain it.
+- Dry run of the color rule over all of `src/`: no hex values, no numeric color literals; the only `rgb()` is the token-driven builder in `palette.ts`.
+- _To fill in: a time a hook fired in the IDE and what it caught (hooks load once the repo is opened as the workspace)._
 
 ## MCP
-- _To fill in after Playwright MCP (guide step C8)._
+- `.kiro/settings/mcp.json` adds the official Playwright MCP server (`npx @playwright/mcp@latest`, the config documented at playwright.dev).
+- Until it was connected, Kiro did the same job with a hand-written Chrome DevTools Protocol script (see "Verification without a mouse"). Playwright MCP replaces that script with tools Kiro can call directly from chat.
+- _To fill in: results of the guide's C8 prompt (screenshots at start and mid-game, no horizontal scroll at 390 and 1280 px, contrast report)._
 
 ## Property-based tests
 - 10 properties, all in `src/engine/`: merge to next level at midpoint, no level 9, disjoint merges per step, contact timer model, score never decreases, safe best-score loading, spawn range and coverage, determinism, game over timing, seed parsing.
 - **A property that catches a bug a unit test would likely miss:** I swapped the per-item doom timer for one shared "any item above the line" timer. Property 9 failed immediately. Shrunk counterexample: `[5]` (five items, each above the line for 600 ms in turn, ended the game, though no single item stayed 2 s). The model-based P9 test also failed with a 6-sample trace. A typical unit test (one item sits above the line for 2 s) passes with both versions.
 
 ## Custom agents / powers
-- _To fill in (guide step C10: "violet-void-reviewer")._
+- `.kiro/agents/violet-void-reviewer.md`: a read-only reviewer (only the `read` tool; `fs_write` and `shell` denied) that checks a file or screenshot against `design-system.md` for tokens, contrast, typography, motion, Plain mode, accessibility, and the 8px grid, and reports violations as tables with exact fixes.
+- Its prompt includes a contrast table computed from `tokens.css`. That table showed two pairs the design system does not mention: `--primary` on `--deep` is 4.48:1 (fails for small text) and `--text` on a `--primary` fill is 3.73:1. The game uses neither as small text.
+- Powers: not used. The project needed no external service integrations.
+- _To fill in: one review the agent ran and what it found._
 
 ## Where Kiro was wrong
 - The first draft of Property 4 in `design.md` said the contact timer uses the *latest* `begin`, but the design (and code) keep the *first* `begin` of a contact, so re-sent collision events cannot restart the 100 ms timer. Caught while writing the model-based test; the spec was corrected first, then the test written against it.
@@ -35,7 +44,8 @@ Notes kept while building, for the Kiroween 2026 write-up. One or two lines per 
 - Kiro was opened on the parent folder, not the repo, so steering files were not auto-loaded and hooks would land in the wrong `.kiro/`. Fix: open `jack-o-merge/` as the workspace.
 - The first real-physics test asserted items never cross a wall face at all. It failed: Matter.js resolves contacts softly, and a heavy pile pressed one item 2.4 units into the right wall. The walls are 60 units thick, so nothing escapes; the test now bounds the overlap below the 6-unit drawn wall stroke instead.
 - The first headless check found the page was 16 px taller than the window (a vertical scrollbar), because the canvas fit ignored `#app` padding. Fixed in `render/renderer.ts`.
-
+- The custom-agent-creator sub-agent guessed the agent `permissions` syntax (`tool`, `paths`, `commands`) and flagged the guess itself. Checked against the kiro.dev configuration reference and corrected to `capability`, `match`, `effect`.
+- `createHook` writes to the workspace root's `.kiro/hooks/`, which was the parent folder, not the repo. The two hook files were moved into the repo's `.kiro/hooks/`.
 - The first stress test (`?stress=60` dropping 60 items at once) measured the wrong thing: merges collapsed 90 dropped items to about 25 within seconds. Changed it to keep topping the jar up to the target. A later 5-second measurement also overlapped a game over (physics stops), so the final measurement starts as soon as the jar holds 58 or more items and lasts 2.5 s.
 - The how-to list on the start screen used a CSS grid, but the `<kbd>` keys became separate grid cells and broke the layout at 320 px. Caught on a headless 320x568 screenshot; fixed by wrapping each description.
 - Sound stayed shown as "On" while Plain mode silenced it. Now Sound shows Off and is disabled while Plain mode is on.
@@ -47,8 +57,8 @@ Notes kept while building, for the Kiroween 2026 write-up. One or two lines per 
 - Performance (Req 9.1): with 58 to 60 items in the jar and the Run still live, three 2.5 s windows each gave 151 frames (60 fps), p95 16.7 ms, worst frame 16.8 ms. Measured in headless Chrome with GPU disabled on an Intel Core i3-1115G4 laptop, so real browsers with GPU compositing should do at least as well.
 - Balance observation: random headless play survived 220 drops without a game over, and reached a Harvest Moon in about 70 drops. The game may be too forgiving; worth tuning (spawn weights or jar width) after human playtesting.
 
-## Not done yet (needs the repo opened as the Kiro workspace)
-- Hooks (guide C7), Playwright MCP (C8), and the `violet-void-reviewer` custom agent (C10). Kiro writes these under the workspace root's `.kiro/`, and this session's workspace root was the parent folder, so they would have landed outside the repo.
+## Still to do
+- Open `jack-o-merge/` as the Kiro workspace so the hooks, the Playwright MCP server, and the reviewer agent load; then run the C8 prompt and one review, and fill in the placeholders above.
 
 ## Credits
 - _To fill in: rough credits spent and on what._

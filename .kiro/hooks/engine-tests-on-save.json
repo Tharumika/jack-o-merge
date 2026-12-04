@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Engine tests on save",
+      "trigger": "PostFileSave",
+      "description": "When a pure game-rules file in src/engine/ is saved, run the test suite and report failures, including shrunk fast-check counterexamples. Reports only; never edits files.",
+      "matcher": "src/engine/.*\\.ts$",
+      "action": {
+        "type": "agent",
+        "prompt": "A file in src/engine/ (the pure game rules) was just saved. Run `npm test` once; it runs Vitest in single-run mode and includes the fast-check property tests in tests/engine/. Then report in a few lines: how many tests passed and failed. For each failing test, name it and the property it checks (each test has a \"Property N\" comment; the properties are defined in .kiro/specs/core-gameplay/design.md). If a fast-check property failed, quote the shrunk counterexample exactly as printed, explain in one or two sentences why it breaks the invariant, and propose a fix as a diff. Do not modify any files: only report and suggest."
+      }
+    }
+  ]
+}

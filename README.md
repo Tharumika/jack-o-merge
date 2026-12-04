@@ -68,6 +68,9 @@ Everything Kiro used is committed in [`.kiro/`](.kiro):
 - **Steering** (`.kiro/steering/`): product rules, the "Violet Void" design system (palette, contrast, motion, accessibility), tech constraints, and folder structure.
 - **Spec** (`.kiro/specs/core-gameplay/`): 10 requirements in EARS format, a design with 10 numbered correctness properties, and a 14-task plan. Each property maps to one fast-check test in `tests/engine/`, and each task lists the requirements it covers.
 - **Property-based tests**: 10 engine properties, for example "a merge of two level-N items yields exactly one level N+1 item at their midpoint" and "game over fires only after one item stays above the line for 2 continuous seconds".
+- **Hooks** (`.kiro/hooks/`): "Engine tests on save" runs the tests when a rules file changes and explains any shrunk counterexample; "No hardcoded colors" flags color literals outside `tokens.css`. Both report only and never edit.
+- **MCP** (`.kiro/settings/mcp.json`): the Playwright MCP server, so Kiro can open the running game, take screenshots, and check layout.
+- **Custom agent** (`.kiro/agents/violet-void-reviewer.md`): a read-only reviewer that checks a file or screenshot against the design system and lists each violation with the exact token-based fix.
 
 The full development journal, including what Kiro got wrong and how it was fixed, is in [KIRO_NOTES.md](KIRO_NOTES.md).
 

@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "No hardcoded colors",
+      "trigger": "PostFileSave",
+      "description": "When a .ts or .css file under src/ is saved, list any hardcoded colors and suggest the matching Violet Void token. Skips src/styles/tokens.css. Reports only; never edits files.",
+      "matcher": "src/.*\\.(ts|css)$",
+      "action": {
+        "type": "agent",
+        "prompt": "A .ts or .css file under src/ was just saved. If the saved file is src/styles/tokens.css, stop and report nothing: that file is where the colors are defined. Otherwise check only the saved file for hardcoded colors: hex values (#rgb, #rrggbb, #rrggbbaa) and literal rgb(), rgba(), hsl(), or hsla() colors written with numbers. Allowed: CSS var(--token) references, color-mix() over var(--token) values, and code that builds rgb() strings from palette values (such as css() in src/render/palette.ts). For each finding, give the line number and the matching CSS variable from src/styles/tokens.css, or for canvas code a palette token, optionally with mix(). If there are no findings, say so in one line. Do not modify any files."
+      }
+    }
+  ]
+}
