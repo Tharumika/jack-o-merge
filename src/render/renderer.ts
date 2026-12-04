@@ -21,7 +21,10 @@ export interface Renderer {
 const MAX_DPR = 2;
 const ASPECT = JAR.height / JAR.width;
 
-export function createRenderer(canvas: HTMLCanvasElement, palette: Palette): Renderer {
+/**
+ * @param fitTo element whose width (and space below its top edge) the canvas fits into.
+ */
+export function createRenderer(canvas: HTMLCanvasElement, palette: Palette, fitTo: HTMLElement): Renderer {
   const ctx = canvas.getContext('2d');
   if (ctx === null) throw new Error('Canvas 2D is not available');
   const p = palette;
@@ -81,11 +84,10 @@ export function createRenderer(canvas: HTMLCanvasElement, palette: Palette): Ren
   };
 
   const resize = (): void => {
-    const parent = canvas.parentElement ?? document.body;
-    const top = canvas.getBoundingClientRect().top + window.scrollY;
-    const availW = Math.max(200, parent.clientWidth);
+    const top = fitTo.getBoundingClientRect().top + window.scrollY;
+    const availW = Math.max(200, fitTo.clientWidth);
     // Leave room for #app's bottom padding so the page never scrolls.
-    const availH = Math.max(300, window.innerHeight - top - 40);
+    const availH = Math.max(300, window.innerHeight - top - 24);
     const cssW = Math.floor(Math.min(availW, availH / ASPECT, JAR.width * 1.5));
     const cssH = Math.floor(cssW * ASPECT);
     const dpr = Math.min(window.devicePixelRatio || 1, MAX_DPR);
@@ -149,19 +151,6 @@ export function createRenderer(canvas: HTMLCanvasElement, palette: Palette): Ren
     drawItem(view.current, view.dropperX, JAR.dropY, 0, view.canDrop ? 1 : 0.55);
   };
 
-  const drawOverlayText = (title: string, hint: string): void => {
-    ctx.fillStyle = css(p.void, 0.72);
-    ctx.fillRect(0, 0, JAR.width, JAR.height);
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillStyle = css(p.glow);
-    ctx.font = `64px 'Pirata One', serif`;
-    ctx.fillText(title, JAR.width / 2, JAR.height / 2 - 30);
-    ctx.fillStyle = css(p.text);
-    ctx.font = `600 18px Inter, system-ui, sans-serif`;
-    ctx.fillText(hint, JAR.width / 2, JAR.height / 2 + 30);
-  };
-
   const draw = (view: GameView, nowMs: number): void => {
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.drawImage(background, 0, 0);
@@ -169,9 +158,6 @@ export function createRenderer(canvas: HTMLCanvasElement, palette: Palette): Ren
     drawDoomLine(view, nowMs);
     for (const it of view.items) drawItem(it.level, it.x, it.y, it.angle);
     if (view.state === 'playing') drawDropper(view);
-    // Temporary overlays; replaced by the DOM start screen and dialog in task 9.
-    if (view.state === 'title') drawOverlayText('Jack-o-Merge', 'Click, tap, or press Enter to start');
-    if (view.state === 'over') drawOverlayText('Game over', `Score ${view.score}. Click or press Enter`);
   };
 
   const toLogicalX = (clientX: number): number => {

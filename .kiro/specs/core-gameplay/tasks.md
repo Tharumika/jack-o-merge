@@ -80,14 +80,14 @@ Tasks marked `*` are optional. Property tests for `src/engine/` are required. Fi
     - _Requirements: 6.4, 7.6, 9.2_
   - Commit `feat: procedural item art`.
 
-- [ ] 9. HUD, start screen, best score, and game over dialog
-  - [ ] 9.1 Create `src/ui/hud.ts`: score and best with tabular numerals; Next_Item preview canvas plus name text
+- [x] 9. HUD, start screen, best score, and game over dialog
+  - [x] 9.1 Create `src/ui/hud.ts`: score and best with tabular numerals; Next_Item preview canvas plus name text
     - _Requirements: 3.2, 5.1, 5.4_
-  - [ ] 9.2 Create `src/ui/startScreen.ts`: title, tagline, controls hint, Start button
+  - [x] 9.2 Create `src/ui/startScreen.ts`: title, tagline, controls hint, Start button
     - _Requirements: 8.1, 8.2, 8.4_
-  - [ ] 9.3 Create `src/ui/gameOverDialog.ts`: `<dialog>` with final and best score, focused Restart, polite live region
+  - [x] 9.3 Create `src/ui/gameOverDialog.ts`: `<dialog>` with final and best score, focused Restart, polite live region
     - _Requirements: 6.5, 6.6, 8.5_
-  - [ ] 9.4 Load best score at startup; save on game over, `pagehide`, and `visibilitychange`; delete `src/ui/index.ts`
+  - [x] 9.4 Load best score at startup; save on game over, `pagehide`, and `visibilitychange`; delete `src/ui/index.ts`
     - _Requirements: 5.5, 5.6_
 
 - [ ] 10. Audio and effects

@@ -2,15 +2,67 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="description" content="Jack-o-Merge: drop, merge, and don't wake the dead." />
     <title>Jack-o-Merge</title>
   </head>
   <body>
     <main id="app">
-      <h1 class="title">Jack-o-Merge</h1>
-      <div id="hud"></div>
-      <canvas id="game">Jack-o-Merge needs a browser with canvas support.</canvas>
+      <header class="topbar">
+        <h1 class="title">Jack-o-Merge</h1>
+        <div id="hud" class="hud">
+          <div class="stat">
+            <span class="stat-label">Score</span>
+            <span id="score" class="stat-value">0</span>
+          </div>
+          <div class="stat">
+            <span class="stat-label">Best</span>
+            <span id="best" class="stat-value">0</span>
+          </div>
+          <div class="stat stat-next">
+            <span class="stat-label">Next</span>
+            <span class="next-item">
+              <canvas id="next-preview" aria-hidden="true"></canvas>
+              <span id="next-name" class="next-name">Seed</span>
+            </span>
+          </div>
+        </div>
+        <div id="settings" class="settings" role="group" aria-label="Settings"></div>
+      </header>
+
+      <div id="stage" class="stage">
+        <div class="board">
+          <canvas
+            id="game"
+            role="img"
+            aria-label="The jar. Aim with the mouse, a finger, or the left and right arrow keys. Drop with a click, a tap, or Space."
+          >
+            Jack-o-Merge needs a browser with canvas support.
+          </canvas>
+
+          <section id="start-screen" class="overlay" aria-labelledby="start-title">
+            <h2 id="start-title" class="overlay-title">Jack-o-Merge</h2>
+            <p class="tagline">Drop. Merge. Don't wake the dead.</p>
+            <ul class="how-to">
+              <li><span class="how-key">Aim</span> mouse, finger, or <kbd>←</kbd> <kbd>→</kbd></li>
+              <li><span class="how-key">Drop</span> click, tap, or <kbd>Space</kbd></li>
+              <li><span class="how-key">Merge</span> two of a kind make the next one up</li>
+              <li><span class="how-key">Beware</span> the dashed doom line</li>
+            </ul>
+            <button id="start-button" class="button button-primary" type="button" autofocus>Start</button>
+          </section>
+        </div>
+      </div>
+
+      <dialog id="game-over" class="dialog" aria-labelledby="game-over-title">
+        <h2 id="game-over-title" class="overlay-title">The dead have woken</h2>
+        <p class="final-label">Final score</p>
+        <p id="final-score" class="final-score">0</p>
+        <p class="final-best">Best <span id="final-best">0</span> <span id="new-best" class="new-best" hidden>New best!</span></p>
+        <button id="restart-button" class="button button-primary" type="button">Restart</button>
+      </dialog>
+
+      <div id="announcer" class="visually-hidden" aria-live="polite"></div>
     </main>
     <script type="module" src="/src/main.ts"></script>
   </body>
