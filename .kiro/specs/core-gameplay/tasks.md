@@ -44,35 +44,35 @@ Tasks marked `*` are optional. Property tests for `src/engine/` are required. Fi
 - [x] 4. Checkpoint: engine complete
   - All property tests pass, `npm run build` passes. Commit `feat(engine): merge, score, game over with property tests`. Ask the user if anything is unclear.
 
-- [ ] 5. Physics jar, game loop, and dropper
-  - [ ] 5.1 Create `src/physics/jar.ts` and `src/physics/world.ts`
+- [x] 5. Physics jar, game loop, and dropper
+  - [x] 5.1 Create `src/physics/jar.ts` and `src/physics/world.ts`
     - Layout constants, Matter.js engine, walls extending above the rim, `addItem`, `removeItem`, `clear`, `step`, `snapshot`, same-level `setContactHandler`; delete `src/physics/index.ts`
     - _Requirements: 1.1, 1.2, 1.3, 1.6_
-  - [ ] 5.2 Create `src/game.ts`
+  - [x] 5.2 Create `src/game.ts`
     - State machine (Title, Playing, Over), fixed 1000/60 ms steps, 100 ms frame clamp, Game_Time, current and next item, 500 ms release cooldown
     - _Requirements: 1.4, 1.5, 2.1, 2.5, 2.6_
-  - [ ] 5.3 Create `src/ui/input.ts`
+  - [x] 5.3 Create `src/ui/input.ts`
     - Pointer follow and release, held arrow keys at 480 units/s, Space to drop with `preventDefault`, skip keys on buttons and dialogs, screen-to-logical conversion
     - _Requirements: 2.2, 2.3, 2.4, 2.7, 8.6_
-  - [ ] 5.4 Create a first `src/render/renderer.ts`
+  - [x] 5.4 Create a first `src/render/renderer.ts`
     - Fit canvas at 2:3 with DPR capped at 2; draw jar, doom line, dropper guide, and items as token-colored circles labeled with their level (temporary); delete `src/render/index.ts`
     - _Requirements: 1.1, 6.1, 9.4_
   - [ ]* 5.5 Unit tests for dropper clamping and coordinate conversion
     - _Requirements: 2.1, 2.2_
 
-- [ ] 6. Wire merging and game over into the loop
-  - [ ] 6.1 Forward physics contacts to `ContactTracker`; each step run `planMerges`, apply results to physics and score, and call `forget` for removed ids
+- [x] 6. Wire merging and game over into the loop
+  - [x] 6.1 Forward physics contacts to `ContactTracker`; each step run `planMerges`, apply results to physics and score, and call `forget` for removed ids
     - _Requirements: 4.1, 4.3, 4.4, 4.5_
-  - [ ] 6.2 Each step compute ids above the doom line, run `updateDoom`, and end the Run when `over` is true
+  - [x] 6.2 Each step compute ids above the doom line, run `updateDoom`, and end the Run when `over` is true
     - _Requirements: 6.2, 6.3, 6.5_
-  - [ ]* 6.3 Unit test for one game step with a fake physics world
+  - [x]* 6.3 Unit test for one game step with a fake physics world
     - _Requirements: 4.1, 6.2_
 
-- [ ] 7. Checkpoint: playable with placeholder circles
+- [x] 7. Checkpoint: playable with placeholder circles
   - Play a full run in the browser with mouse and keyboard. Commit `feat: physics jar and dropper`.
 
 - [ ] 8. Procedural item art
-  - [ ] 8.1 Create `src/render/palette.ts`: read tokens from CSS variables once; `mix()` for derived colors; no hex literals
+  - [x] 8.1 Create `src/render/palette.ts`: read tokens from CSS variables once; `mix()` for derived colors; no hex literals
     - _Requirements: 10.3_
   - [ ] 8.2 Create `src/render/itemArt.ts`: one draw function per level with distinct shapes; `createSpriteCache` per DPR
     - _Requirements: 8.7, 9.2, 10.3_

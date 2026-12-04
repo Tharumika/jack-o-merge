@@ -36,6 +36,11 @@ body {
   max-width: 100%;
   background: var(--deep);
   border-radius: 12px;
+  /* No browser scroll or zoom gestures over the Play_Area (Req 8.6). */
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
 }
 
 :focus-visible {

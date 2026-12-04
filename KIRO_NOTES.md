@@ -33,6 +33,11 @@ Notes kept while building, for the Kiroween 2026 write-up. One or two lines per 
 - The first draft of Property 4 in `design.md` said the contact timer uses the *latest* `begin`, but the design (and code) keep the *first* `begin` of a contact, so re-sent collision events cannot restart the 100 ms timer. Caught while writing the model-based test; the spec was corrected first, then the test written against it.
 - The first P7 test called `expect` 2,000 times per case and took 1.8 s; rewritten to one assertion per case (0.3 s).
 - Kiro was opened on the parent folder, not the repo, so steering files were not auto-loaded and hooks would land in the wrong `.kiro/`. Fix: open `jack-o-merge/` as the workspace.
+- The first real-physics test asserted items never cross a wall face at all. It failed: Matter.js resolves contacts softly, and a heavy pile pressed one item 2.4 units into the right wall. The walls are 60 units thick, so nothing escapes; the test now bounds the overlap below the 6-unit drawn wall stroke instead.
+- The first headless check found the page was 16 px taller than the window (a vertical scrollbar), because the canvas fit ignored `#app` padding. Fixed in `render/renderer.ts`.
+
+## Verification without a mouse
+- Kiro drove headless Chrome through the Chrome DevTools Protocol (a ~100-line Node script, no extra packages): Enter to start, held arrow keys, Space to drop, 70 to 220 drops per run, screenshots, console errors, and every network request. Results: merges score, no exceptions, only same-origin asset requests, no horizontal scroll at 1280 px.
 
 ## Credits
 - _To fill in: rough credits spent and on what._
