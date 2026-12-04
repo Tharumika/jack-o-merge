@@ -29,8 +29,9 @@ export interface Synth {
   milestone(level: Level): void;
   newBest(): void;
   /**
-   * Drives danger audio once per frame. `reachedLine` adds a one-shot warning as soon as an item
-   * reaches the doom line; positive progress drives the heartbeat.
+   * 0 when safe, else 0..1 doom progress. Call once per frame; drives the heartbeat.
+   * `reachedLine` is true on the first frame of danger: a one-shot warning toll plays, and the
+   * heartbeat follows it.
    */
   danger(progress: number, reachedLine?: boolean): void;
   gameOver(): void;
@@ -320,21 +321,19 @@ export function createSynth(): Synth {
 
     danger(progress, reachedLine = false) {
       const g = awake();
-      if (g === null) {
+      if (g === null || progress <= 0) {
         nextBeat = 0;
         return;
       }
       const now = g.ctx.currentTime;
       if (reachedLine) {
-        // A descending warning toll sounds once as an item reaches the line.
+        // A descending warning toll sounds once as the pile reaches the line.
         const t = now + 0.02;
         const r = g.route(0, 0.38, t + 1.4);
         bell(g, r.input, 329.63, t, 0.75, 0.1, 1.41, 2.4);
         bell(g, r.input, 220, t + 0.16, 0.95, 0.09, 1.41, 2.8);
         noise(g, r.input, { t, dur: 0.3, peak: 0.035, from: 1800, to: 450, q: 2 });
-      }
-      if (progress <= 0) {
-        nextBeat = 0;
+        nextBeat = t + 0.55; // the heartbeat starts once the toll has rung
         return;
       }
       if (nextBeat === 0) nextBeat = now + 0.05;

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Level } from '../src/engine/items';
 import { radiusFor } from '../src/engine/items';
-import { DROP_COOLDOWN_MS, STEP_MS, createGame, type Game } from '../src/game';
+import { DANGER_FROM, DROP_COOLDOWN_MS, STEP_MS, createGame, type Game } from '../src/game';
 import { JAR } from '../src/physics/jar';
 import { createPhysicsWorld, type ContactHandler, type ItemSnapshot, type PhysicsWorld } from '../src/physics/world';
 
@@ -112,6 +112,23 @@ describe('game loop wiring (task 6.3)', () => {
 });
 
 describe('real Matter.js physics', () => {
+  it('an item falling past the doom line never starts the danger cues', () => {
+    for (const level of [1, 2, 3, 4] as Level[]) {
+      const physics = createPhysicsWorld();
+      const game = createGame({ physics, seedForRun: () => 1, initialBest: 0 });
+      const clock = { t: 0 };
+      game.frame(clock.t);
+      game.start();
+      physics.addItem(level, (JAR.left + JAR.right) / 2, JAR.dropY);
+      let peak = 0;
+      for (let i = 0; i < 180; i++) {
+        run(game, clock, STEP_MS);
+        peak = Math.max(peak, game.view().doomProgress);
+      }
+      expect(peak).toBeLessThan(DANGER_FROM);
+    }
+  });
+
   it('keeps every item inside the jar and never above level 8 (Req 1.3, 4.7)', () => {
     const physics = createPhysicsWorld();
     const game = createGame({ physics, seedForRun: () => 2026, initialBest: 0 });

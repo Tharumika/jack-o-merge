@@ -291,16 +291,15 @@ function boot(): void {
   hud.setScore(0, bestAtRunStart, false);
   hud.setNext(game.view().next);
 
-  let lineWasReached = false;
+  let wasInDanger = false;
   const loop = (now: number): void => {
     stress(now);
     game.frame(now);
     const view = game.view();
-    const lineReached = view.state === 'playing' && !view.paused && view.warning;
-    const dangerProgress = lineReached && view.doomProgress >= DANGER_FROM ? view.doomProgress : 0;
-    // The warning toll starts at the line; the heartbeat waits so ordinary drops do not drive it.
-    synth.danger(dangerProgress, lineReached && !lineWasReached);
-    lineWasReached = lineReached;
+    // Every new drop passes the line for a moment; the danger sounds wait for a real overflow.
+    const inDanger = view.state === 'playing' && !view.paused && view.doomProgress >= DANGER_FROM;
+    synth.danger(inDanger ? view.doomProgress : 0, inDanger && !wasInDanger);
+    wasInDanger = inDanger;
     r.draw(view, now);
     requestAnimationFrame(loop);
   };
