@@ -155,7 +155,7 @@ export interface KeyValueStore { getItem(key: string): string | null; setItem(ke
 export const BEST_KEY = 'jack-o-merge:best';
 
 export function startRun(best: number): ScoreState;                      // score 0, Req 5.2
-export function addPoints(s: ScoreState, points: number): ScoreState;   // ignores <= 0, NaN, Infinity; raises best, Req 5.3, 5.4
+export function addPoints(s: ScoreState, points: number): ScoreState;   // ignores anything but positive safe integers; raises best, Req 5.3, 5.4
 export function loadBest(store: KeyValueStore | null): number;          // 0 on any problem, Req 5.6
 export function saveBest(store: KeyValueStore | null, best: number): void; // swallows errors
 ```

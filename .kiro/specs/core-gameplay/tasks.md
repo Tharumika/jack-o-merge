@@ -26,22 +26,22 @@ Tasks marked `*` are optional. Property tests for `src/engine/` are required. Fi
     - **Property 4: Contact timing**
     - **Validates: Requirements 4.1 to 4.7**
 
-- [ ] 3. Engine: score and game over
-  - [ ] 3.1 Implement `src/engine/score.ts`
-    - `startRun`, `addPoints`, `loadBest`, `saveBest`, `BEST_KEY`, `KeyValueStore`
+- [x] 3. Engine: score and game over
+  - [x] 3.1 Implement `src/engine/score.ts`
+    - `startRun`, `addPoints` (positive safe integers only), `loadBest`, `saveBest`, `BEST_KEY`, `KeyValueStore`
     - _Requirements: 5.2, 5.3, 5.4, 5.5, 5.6_
-  - [ ] 3.2 Write property tests for scoring
+  - [x] 3.2 Write property tests for scoring
     - **Property 5: Score never decreases**
     - **Property 6: Best score loading is safe**
     - **Validates: Requirements 5.3, 5.4, 5.6**
-  - [ ] 3.3 Implement `src/engine/gameOver.ts`
+  - [x] 3.3 Implement `src/engine/gameOver.ts`
     - `DOOM_HOLD_MS`, `isAboveDoom`, per-item `updateDoom`
     - _Requirements: 6.2, 6.3, 6.4_
-  - [ ] 3.4 Write property test for game over timing
+  - [x] 3.4 Write property test for game over timing
     - **Property 9: Game over timing**
     - **Validates: Requirements 6.2, 6.3**
 
-- [ ] 4. Checkpoint: engine complete
+- [x] 4. Checkpoint: engine complete
   - All property tests pass, `npm run build` passes. Commit `feat(engine): merge, score, game over with property tests`. Ask the user if anything is unclear.
 
 - [ ] 5. Physics jar, game loop, and dropper
