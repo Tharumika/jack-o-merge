@@ -14,11 +14,12 @@ Product rules come from `.kiro/steering/product.md`, visual rules from `.kiro/st
 - **Item**: a circular game piece with a level from 1 to 8 (Seed, Sprout, Gourd, Pumpkin, Jack-o'-Lantern, Wisp, Ghost, Harvest Moon).
 - **Dropper**: the holder above the jar that carries the current Item before release.
 - **Next_Item**: the Item that will move into the Dropper after the current Item is released.
-- **Doom_Line**: a horizontal line across the jar at y = 150.
+- **Doom_Line**: a horizontal line across the jar at y = 265, 50 units below the jar's rim (y = 215).
 - **Run**: one game from start until game over.
 - **Game_Time**: simulated time, advanced only by physics steps. It does not advance while the tab is hidden.
 - **HUD**: the score, best score, and Next_Item display.
-- **Plain_Mode**: a setting that removes glow, particles, screen shake, and audio.
+- **Light_Mode**: a toggle that puts the pumpkins to sleep: the Run pauses behind a warm white sleep screen until the player wakes them. It replaced the earlier Plain mode.
+- **Welcome_Voice**: the short "Halloween is here!" clip played once per visit on the first user gesture.
 - **Reduced_Motion**: the user's operating-system preference `prefers-reduced-motion: reduce`.
 
 ## Requirements
@@ -94,26 +95,28 @@ Product rules come from `.kiro/steering/product.md`, visual rules from `.kiro/st
 
 #### Acceptance Criteria
 
-1. THE Game SHALL draw the Doom_Line across the Jar at y = 150.
+1. THE Game SHALL draw the Doom_Line across the Jar at y = 265.
 2. WHEN the top edge of any single Item has been above the Doom_Line continuously for 2000 ms of Game_Time, THE Game SHALL end the Run.
 3. IF an Item's top edge moves below the Doom_Line before 2000 ms, THEN THE Game SHALL reset that Item's doom timer.
 4. WHILE any Item's top edge is above the Doom_Line, THE Game SHALL show a warning on the Doom_Line that pulses no faster than 2 times per second.
 5. WHEN the Run ends, THE Game SHALL stop releases and merges, and SHALL show a game over dialog with the final score, the best score, and a Restart button that receives keyboard focus.
 6. WHEN the player activates Restart, THE Game SHALL remove all Items, set the score to 0, and start a new Run.
 
-### Requirement 7: Plain mode and reduced motion
+### Requirement 7: Light mode, sound, and reduced motion
 
-**User Story:** As a player who is sensitive to motion, light, or sound, I want to turn effects off, so that I can play comfortably without losing any gameplay.
+**User Story:** As a player who needs a break, or who is sensitive to motion or sound, I want to pause into a calm screen, turn sound off, and see less motion, so that I can play comfortably without losing any gameplay.
 
 #### Acceptance Criteria
 
-1. THE Game SHALL offer a Plain_Mode toggle and a Mute toggle, and SHALL save both under the localStorage key `jack-o-merge:settings`.
-2. WHILE Plain_Mode is on, THE Game SHALL draw no glow, no particles, and no screen shake, and SHALL play no audio.
-3. WHILE Mute is on, THE Game SHALL play no audio.
+1. THE Game SHALL offer a Light_Mode toggle and a Mute toggle, SHALL save only Mute under the localStorage key `jack-o-merge:settings`, and SHALL open with Light_Mode off.
+2. WHILE Light_Mode is on, THE Game SHALL pause the Run (no physics steps, no Game_Time, no releases), SHALL cover the page with a modal sleep screen, and SHALL play no gameplay sounds and no music.
+3. WHILE Mute is on, THE Game SHALL play no audio: no sound effects, no music, and no Welcome_Voice.
 4. WHILE Reduced_Motion is active, THE Game SHALL draw no fog drift and no screen shake, and SHALL replace the merge pop animation with a fade lasting at most 150 ms.
-5. THE Game SHALL apply identical physics, merge, scoring, and game-over rules regardless of Plain_Mode, Mute, and Reduced_Motion.
+5. THE Game SHALL apply identical physics, merge, scoring, and game-over rules regardless of Light_Mode, Mute, and Reduced_Motion.
 6. THE Game SHALL NOT flash any element more than 3 times per second.
-7. THE Game SHALL create its audio context only inside a user-gesture handler.
+7. THE Game SHALL create its audio context, and start the background music and the Welcome_Voice, only inside a user-gesture handler.
+8. WHEN the player wakes the pumpkins (the wake button or Esc), THE Game SHALL resume the Run from exactly the state it had when Light_Mode was turned on.
+9. WHILE the page is hidden, THE Game SHALL play no audio.
 
 ### Requirement 8: Keyboard, touch, and focus
 
@@ -149,4 +152,5 @@ Product rules come from `.kiro/steering/product.md`, visual rules from `.kiro/st
 
 1. THE Game SHALL make no network requests after the page and its bundled assets have loaded.
 2. THE Game SHALL store only the best score and settings in localStorage, and nothing else.
-3. THE Game SHALL use only procedural art and sound (Canvas, CSS, SVG path data, Web Audio) and locally bundled fonts.
+3. THE Game SHALL draw its art procedurally (Canvas, CSS, SVG path data) and synthesize its sound effects with Web Audio; its only media files SHALL be locally bundled fonts and two locally bundled, credited audio files (the background music and the Welcome_Voice).
+4. THE Game SHALL NOT fetch the background music before the first user gesture.

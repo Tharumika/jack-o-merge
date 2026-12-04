@@ -53,12 +53,15 @@ Notes kept while building, for the Kiroween 2026 write-up. One or two lines per 
 - Plain mode's numbered discs rolled with the physics, so the numbers were often upside down. They are now drawn upright; physics is unchanged.
 - The first phone layout wrapped the title onto two lines and pushed the Start button out of the board at 390x844. Caught on a headless screenshot; phones now get an icon-only header and a one-line hint instead of the how-to list.
 - In a heavy chain the floating "+N" chips beside the score stacked into an unreadable pile. Gains within 350 ms now share one chip that counts up.
+- The first music loop check seemed to show the track restarting 3 s too early. The headless test server ignored HTTP range requests, so Chrome could not seek near the end. With range support added (as on any real host), the check showed the intended fade-out, restart at 0:00, and fade-in.
 
 ## UI and sound redesign (vibe session, after the spec was done)
 - Asked for a "modern, interactive, spooky" UI with open-source parts and better sound. Kiro used web search to check licenses and sources (Lucide ISC, game-icons.net CC BY 3.0 per icon author, Kenney Graveyard Kit is 3D so not used), then updated `product.md`, `design-system.md`, `structure.md`, and `tech.md` so the new rules are written down.
 - The sandbox had no network, so `npm install animejs lucide` was impossible. Lucide icon nodes were vendored from a local copy of the published package; the three Lorc icons came through the Iconify JSON API with `web_fetch`. UI motion uses the Web Animations API behind `src/ui/motion.ts`, so a library can replace it in one file.
 - Each icon author was checked on its game-icons.net page before use; "bat" turned out to be by Delapouite, not Lorc, so the bats are drawn in code instead.
 - Five commits, each building and passing tests: audio, icons, board scene and merge motion, interface, docs.
+- Music and welcome voice: two MP3s supplied by the user. Kiro measured them first: the music at -14.2 LUFS, the voice at -31.7 LUFS (about 17 dB quieter, so it would have vanished under the music), and a chroma scan put the music in D, the synth's key. The voice was loudness-normalized, both were re-encoded to 96 kbps (music 5.4 MB to 2.7 MB), and the music streams only after the first gesture.
+- Two Kiro sessions worked in the same working tree at once (the other one built Light mode). To keep each commit honest, Kiro staged the other session's version of the three shared files by reverse-applying its own edits into git blobs (`git hash-object -w` plus `git update-index --cacheinfo`, so no working file changed), built and played that staged snapshot in a separate folder, and only then committed the two pieces separately.
 
 ## Verification without a mouse
 - Kiro drove headless Chrome through the Chrome DevTools Protocol (a ~100-line Node script, no extra packages): Enter to start, held arrow keys, Space to drop, 70 to 220 drops per run, screenshots, console errors, and every network request. Results: merges score, no exceptions, only same-origin asset requests, no horizontal scroll at 1280 px.

@@ -10,7 +10,7 @@ The code splits into three layers:
 2. **Adapters**: `src/physics/` wraps Matter.js, `src/render/` draws to Canvas 2D, `src/audio/` wraps Web Audio, and `src/ui/` handles DOM and input.
 3. **Orchestrator**: `src/game.ts` owns the state machine and the fixed-step loop, and connects the layers.
 
-Settings (Plain mode, mute, reduced motion) are read only by render, audio, and UI code. The engine and physics never read them, which is how Requirement 7.5 (identical gameplay) is guaranteed.
+Settings (Light mode, mute, reduced motion) are read only by render, audio, and UI code. The engine and physics never read them, which is how Requirement 7.5 (identical gameplay) is guaranteed. Light mode reaches the game only through `setPaused(true | false)`, which stops and resumes stepping without changing any rule (Req 7.2, 7.8).
 
 ## Architecture
 
@@ -71,8 +71,8 @@ export const JAR = {
   width: 480, height: 720,        // logical Play_Area
   left: 30, right: 450,           // inner wall faces
   floor: 690,                     // inner floor face
-  rimY: 120,                      // top of the drawn jar
-  doomY: 150,                     // Req 6.1
+  rimY: 215,                      // top of the drawn jar
+  doomY: 265,                     // Req 6.1
   dropY: 70,                      // Req 2.1
   wallThickness: 60,
 } as const;
@@ -222,11 +222,16 @@ export interface Synth {
 
 Sounds use oscillators and gain envelopes only. If `AudioContext` is missing or fails, every method becomes a no-op.
 
+### `src/audio/music.ts`
+
+Plays the two audio files (Req 10.3). The background music streams from an `<audio>` element with `preload="none"` (Req 10.4); the Welcome_Voice is preloaded (65 KB). Both route through Web Audio gains, created in the first gesture (Req 7.7). `unlock()` starts the music and, once per visit, the voice; `setEnabled`, `setAsleep`, and `setHidden` fade the music out or in (Req 7.2, 7.3, 7.9); `duck(ms)` dips it under the game-over bells. A failed `play()` leaves the game running silently.
+
 ### `src/ui/`
 
 - `input.ts`: pointer events on the canvas (`pointermove` sets the target x, `pointerup` requests a drop) and keyboard on `window` (ArrowLeft, ArrowRight held state, Space to drop, Enter or Space to start). Key handling is skipped when the event target is a button or the dialog, so Space on a focused button still activates the button. Screen coordinates are converted to logical units.
 - `hud.ts`: score and best (`font-variant-numeric: tabular-nums`), and a Next_Item preview with a small canvas plus the item name as text.
-- `settings.ts`: Plain mode and Mute toggle buttons (`aria-pressed`), persisted under `jack-o-merge:settings`. Tracks Reduced_Motion with `matchMedia`, including changes at runtime.
+- `settings.ts`: Light mode and Mute toggle buttons (`aria-pressed`). Only Mute is persisted, under `jack-o-merge:settings`; Light mode always starts off. Tracks Reduced_Motion with `matchMedia`, including changes at runtime.
+- `sleepScreen.ts`: the Light mode sleep screen, a modal `<dialog>` with a sleeping pumpkin and a "Wake them up" button (Esc also wakes), so nothing behind it takes input while the Run is paused.
 - `startScreen.ts`: title, tagline, controls hint, Start button.
 - `gameOverDialog.ts`: native `<dialog>` opened with `showModal()`. Shows final and best scores, focuses Restart, and writes "Game over. Score N." to a polite live region (Req 8.5).
 
@@ -244,9 +249,9 @@ Sounds use oscillators and gain envelopes only. If `AudioContext` is missing or 
 | Contacts | `Map<"min:max", beganAt>` inside `ContactTracker` | engine |
 | Doom timers | `Map<itemId, firstAboveAt>` | engine |
 | Best score (stored) | `"jack-o-merge:best"` → decimal integer string | localStorage |
-| Settings (stored) | `"jack-o-merge:settings"` → `{"plain":boolean,"muted":boolean}` | localStorage |
+| Settings (stored) | `"jack-o-merge:settings"` → `{"muted":boolean}` | localStorage |
 
-Stored settings are parsed with `JSON.parse` inside `try`, and each field is accepted only if it is a boolean. Anything else falls back to `false`.
+Stored settings are parsed with `JSON.parse` inside `try`, and each field is accepted only if it is a boolean. Anything else falls back to `false`. A `plain` field left by older versions is ignored.
 
 ## Correctness Properties
 

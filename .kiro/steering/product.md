@@ -22,7 +22,8 @@ Two Harvest Moons that touch vanish for a big bonus.
 - Dark mode is the default and is never stored: the game always opens on the Start screen, ready to play.
 - A "Light mode" toggle puts the pumpkins to sleep: the Run pauses exactly where it is (items, velocities, score, next item, doom countdown) and the page fades to warm white with a sleeping pumpkin and "Wake them up 🌙". Waking fades back to night, the pumpkins glow once, and the Run resumes (or the Start screen returns if no Run had started). Light mode never changes a rule.
 - No data is collected or sent anywhere. No network calls at runtime.
-- Item art, scenery, and sound are procedural (SVG, CSS, Canvas, Web Audio). No image or audio files.
+- Item art, scenery, and sound effects are procedural (SVG, CSS, Canvas, Web Audio). No image files.
+- The only audio files are in `src/audio/`: the generated background music ("Something Stirs in the Patch") and the "Halloween is here!" welcome voice (Somnium_Vox, Pixabay Content License), both 96 kbps MP3 and credited in README.md. Both start on the first user gesture; the music streams (preload none) and loops quietly under the effects. Keep any new audio file small, licensed, and credited.
 - The only third-party art is open-source icon path data, vendored unmodified in `src/icons/` with its license and credited in README.md: Lucide (ISC) for UI icons, game-icons.net (CC BY 3.0) for Halloween silhouettes. Add an icon only from these sets, with its author.
 
 ## Experience
