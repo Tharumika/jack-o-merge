@@ -15,7 +15,7 @@ What you see and hear:
 
 Built with [Kiro](https://kiro.dev) for Kiroween 2026 (Costume Contest).
 
-![Jack O’ Merge mid-game: a sleeping Harvest Moon among jack-o'-lanterns in a glass jar under a full moon, the score panel on the left, the merge guide on the right with every tier unlocked, and a "New tier: Harvest Moon" toast](docs/screenshot.png)
+![Jack O’ Merge mid-game: two wisps and three jack-o'-lanterns fill a glass jar under a full moon, with the score panel on the left and the merge guide on the right](docs/screenshot.png)
 
 ## Screenshots
 
@@ -29,8 +29,8 @@ Built with [Kiro](https://kiro.dev) for Kiroween 2026 (Costume Contest).
     <td><b>A new tier.</b> The first Wisp of the run unlocks in the merge guide.</td>
   </tr>
   <tr>
-    <td><img src="docs/danger.png" alt="The jar is overflowing: the doom line has turned red, a skull badge shows 0.8 seconds left, and the items above the line have dashed red outlines"></td>
-    <td><img src="docs/game-over.png" alt="Game over dialog: 'The dead have woken', a final score of 638, a New best badge, and the highest tier reached, Ghost"></td>
+    <td><img src="docs/danger.png" alt="The jar is overflowing: the doom line has turned red, a skull badge shows 0.5 seconds left, and the items above the line have dashed red outlines"></td>
+    <td><img src="docs/game-over.png" alt="Game over dialog: 'The dead have woken', a final score of 501, a New best badge, and the highest tier reached, Ghost"></td>
   </tr>
   <tr>
     <td><b>Danger.</b> The countdown, the outlines, and a chain of merges trying to save the run.</td>
@@ -38,7 +38,7 @@ Built with [Kiro](https://kiro.dev) for Kiroween 2026 (Costume Contest).
   </tr>
   <tr>
     <td><img src="docs/light-mode.png" alt="Light mode: a warm white page with a sleeping pumpkin, the text 'Shh… the pumpkins are sleeping.', and a Wake them up button"></td>
-    <td align="center"><img src="docs/phone.png" width="220" alt="The game on a phone: a compact score row, the merge guide as a strip of icons, and a Ghost and a Wisp in the jar"></td>
+    <td align="center"><img src="docs/phone.png" width="220" alt="The game on a phone: a compact score row, the merge guide as a strip of icons, and a Wisp and two jack-o'-lanterns in the jar"></td>
   </tr>
   <tr>
     <td><b>Light mode.</b> The pumpkins sleep and the run pauses until you wake them.</td>
