@@ -8,7 +8,7 @@ import './styles/base.css';
 import { radiusFor } from './engine/items';
 import { createRng, parseSeed, randomSeed, rollSpawnLevel } from './engine/rng';
 import { loadBest, saveBest, type KeyValueStore } from './engine/score';
-import { createGame } from './game';
+import { DANGER_FROM, createGame } from './game';
 import { JAR } from './physics/jar';
 import { createPhysicsWorld } from './physics/world';
 import { readPalette } from './render/palette';
@@ -91,11 +91,24 @@ function boot(): void {
   window.addEventListener('pointerdown', unlockAudio, { capture: true });
   window.addEventListener('keydown', unlockAudio, { capture: true });
 
+  // Merges less than CHAIN_MS apart form a chain; each link raises the chime by one step.
+  const CHAIN_MS = 1200;
+  let chain = 0;
+  let lastMergeAt = -Infinity;
+  /** Highest level created this Run, for the one-time milestone sound. */
+  let topLevel = 4;
+  let bestCelebrated = false;
+
   const startRun = (): void => {
     dialog.hide();
     startScreen.hide();
     effects.clear();
+    chain = 0;
+    lastMergeAt = -Infinity;
+    topLevel = 4;
+    bestCelebrated = false;
     game.start();
+    synth.start();
     hud.setNext(game.view().next);
   };
 
@@ -124,19 +137,33 @@ function boot(): void {
     seedForRun: () => fixedSeed ?? randomSeed(),
     initialBest: bestAtRunStart,
     events: {
-      onScore: (score, best) => hud.setScore(score, best, score > bestAtRunStart),
-      onDrop: () => {
+      onScore: (score, best) => {
+        const isNewBest = score > bestAtRunStart;
+        hud.setScore(score, best, isNewBest);
+        // Celebrate beating a real earlier best once per Run, not every first Run's first merge.
+        if (isNewBest && bestAtRunStart > 0 && !bestCelebrated) {
+          bestCelebrated = true;
+          synth.newBest();
+        }
+      },
+      onDrop: (level, x) => {
         hud.setNext(game.view().next);
-        synth.drop();
+        synth.drop(level, x);
       },
       onMerge: (m, spawnedId, at) => {
         const now = performance.now();
+        chain = now - lastMergeAt < CHAIN_MS ? chain + 1 : 0;
+        lastMergeAt = now;
         if (m.kind === 'merge') {
           effects.merge(m.spawn.x, m.spawn.y, m.spawn.level, spawnedId, now);
-          synth.merge(m.spawn.level);
+          synth.merge(m.spawn.level, m.spawn.x, chain);
+          if (m.spawn.level > topLevel) {
+            topLevel = m.spawn.level;
+            synth.milestone(m.spawn.level);
+          }
         } else {
           effects.vanish(at.x, at.y, now);
-          synth.vanish();
+          synth.vanish(at.x);
         }
       },
       onStateChange: (state) => {
@@ -168,7 +195,9 @@ function boot(): void {
   const persist = (): void => saveBest(storage, game.view().best);
   window.addEventListener('pagehide', persist);
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'hidden') persist();
+    const isHidden = document.visibilityState === 'hidden';
+    synth.setHidden(isHidden);
+    if (isHidden) persist();
   });
 
   window.addEventListener('resize', () => {
@@ -194,7 +223,10 @@ function boot(): void {
   const loop = (now: number): void => {
     stress(now);
     game.frame(now);
-    r.draw(game.view(), now);
+    const view = game.view();
+    // Every new drop passes the line for a moment; the heartbeat waits for real danger.
+    synth.danger(view.state === 'playing' && view.doomProgress >= DANGER_FROM ? view.doomProgress : 0);
+    r.draw(view, now);
     requestAnimationFrame(loop);
   };
   requestAnimationFrame(loop);

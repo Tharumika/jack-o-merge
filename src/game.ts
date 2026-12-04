@@ -18,6 +18,12 @@ export const MAX_FRAME_MS = 100;
 export const DROP_COOLDOWN_MS = 500;
 /** Keyboard dropper speed in units per second (Req 2.3). */
 export const DROPPER_SPEED = 480;
+/**
+ * Doom progress from which the danger cues (countdown, heartbeat) start. Each new item passes
+ * the line while it falls (measured peak about 0.23, or 470 ms), so 0.35 keeps the cues for a
+ * real overflow. Cosmetic only: the game ends at progress 1 either way (Req 6.2).
+ */
+export const DANGER_FROM = 0.35;
 
 export interface GameView {
   readonly state: GameState;
