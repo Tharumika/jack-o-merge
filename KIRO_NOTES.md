@@ -1,4 +1,4 @@
-# Kiro usage journal: Jack-o-Merge
+# Kiro usage journal: Jack O’ Merge
 
 Notes kept while building, for the Kiroween 2026 write-up. One or two lines per item.
 
@@ -49,7 +49,7 @@ Notes kept while building, for the Kiroween 2026 write-up. One or two lines per 
 - The first stress test (`?stress=60` dropping 60 items at once) measured the wrong thing: merges collapsed 90 dropped items to about 25 within seconds. Changed it to keep topping the jar up to the target. A later 5-second measurement also overlapped a game over (physics stops), so the final measurement starts as soon as the jar holds 58 or more items and lasts 2.5 s.
 - The how-to list on the start screen used a CSS grid, but the `<kbd>` keys became separate grid cells and broke the layout at 320 px. Caught on a headless 320x568 screenshot; fixed by wrapping each description.
 - Sound stayed shown as "On" while Plain mode silenced it. Now Sound shows Off and is disabled while Plain mode is on.
-- The first danger cues (countdown, heartbeat) would have fired on every drop: each new item passes the doom line while it falls. A throwaway test measured the peak doom progress of a falling item at 0.23 (about 470 ms), so the cues start at 0.35.
+- The first danger cues (countdown, heartbeat) would have fired on every drop: each new item passes the doom line while it falls. A throwaway test measured the peak doom progress of a falling item at 0.23 (about 470 ms), so the cues start at 0.35. (When the line was later lowered, this went wrong again; see the tuning session below.)
 - Plain mode's numbered discs rolled with the physics, so the numbers were often upside down. They are now drawn upright; physics is unchanged.
 - The first phone layout wrapped the title onto two lines and pushed the Start button out of the board at 390x844. Caught on a headless screenshot; phones now get an icon-only header and a one-line hint instead of the how-to list.
 - In a heavy chain the floating "+N" chips beside the score stacked into an unreadable pile. Gains within 350 ms now share one chip that counts up.
@@ -69,6 +69,16 @@ Notes kept while building, for the Kiroween 2026 write-up. One or two lines per 
 - Contrast: a small Node script computed WCAG ratios for the 14 text/background token pairs the CSS actually uses. Lowest is `--text` on `--primary-lo` (buttons) at 6.25:1; all pass AA.
 - Performance (Req 9.1): with 58 to 60 items in the jar and the Run still live, three 2.5 s windows each gave 151 frames (60 fps), p95 16.7 ms, worst frame 16.8 ms. Measured in headless Chrome with GPU disabled on an Intel Core i3-1115G4 laptop, so real browsers with GPU compositing should do at least as well.
 - Balance observation: random headless play survived 220 drops without a game over, and reached a Harvest Moon in about 70 drops. The game may be too forgiving; worth tuning (spawn weights or jar width) after human playtesting.
+
+## Playtest tuning (last session before submitting)
+- The game felt too easy, as the balance note above predicted. The jar's rim moved from y 120 to 215 and the doom line from 150 to 265, so the line now sits 425 units above the floor instead of 540 (21% less room). A warning bell now tolls when the pile crosses the line, before the heartbeat.
+- The title became "Jack O’ Merge", with the O’ in pumpkin orange, so it reads as a name and not a repo slug. Package name and `localStorage` keys stayed `jack-o-merge`, so saved best scores survive.
+- The README screenshots were taken with the same headless Chrome script. Mouse events sent over CDP did not reach the canvas, so the script switched to held arrow keys and Space. One seeded run reached a Harvest Moon in 75 drops.
+
+## Where Kiro was wrong (tuning session)
+- **The jar change you couldn't see.** Kiro shortened the jar by moving the rim and the doom line down and leaving the floor and the board frame where they were. After five edits (30, 25, 20, 15, then 5 units, 95 in all) the user said the height had not changed: the outer frame was the same size, so the jar looked the same. Kiro should have shown a before/after screenshot after the first edit instead of repeating it.
+- **2.5× items.** Asked for every object at 2.5× size, Kiro pointed out the Ghost and Harvest Moon would be wider than the 420-unit jar and capped those two. The user found them far too large (a headless run ended at 56 points), and the sizes were reverted.
+- **The warning bell, three tries.** First version: the bell rang only after 700 ms above the line, because the caller filtered by the danger threshold. Kiro's validation sub-agent caught that. Second version: the bell rang on the first frame any item was above the line, which meant every single drop, since each falling item crosses it. Kiro then measured it with real physics: on the lowered line a falling Pumpkin stays above it for 700 ms (doom progress 0.35), exactly the old threshold, so even the heartbeat could tick on a normal drop. Final version: bell and heartbeat both start at progress 0.45 (900 ms), and a new physics test checks that a falling Seed, Sprout, Gourd, or Pumpkin never reaches it.
 
 ## Still to do
 - Open `jack-o-merge/` as the Kiro workspace so the hooks, the Playwright MCP server, and the reviewer agent load; then run the C8 prompt and one review, and fill in the placeholders above.

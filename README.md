@@ -9,13 +9,42 @@ What you see and hear:
 
 - **A merge guide** beside the jar shows the whole chain and the points for each step. The upper tiers unlock as you reach them, with a "New tier" toast over the jar.
 - **Motion that explains the game.** The two merged items flow into a bigger one, a ring spreads from the spot, and the points rise from exactly where they were scored. A dashed ghost shows where the current item will land.
-- **Danger you can read.** The warm doom line heats up, a skull badge counts down the seconds, the items that are too high get dashed outlines, and a heartbeat quickens.
+- **Danger you can read.** When the pile crosses the doom line, a warning bell tolls, the warm line heats up, a skull badge counts down the seconds, the items that are too high get dashed outlines, and a heartbeat quickens.
 - **A welcome and a soundtrack.** Your first click or key press is greeted with "Halloween is here!", then the generated track *Something Stirs in the Patch* loops under the game. It dips for the game-over bells and fades out when you mute, switch to Light mode, or leave the tab.
 - **Synthesized effects.** Wind, a low drone, and distant bells; merge chimes that climb as you chain merges; a whoomph for lanterns, a theremin for ghosts, a choir for the moon; a heartbeat in danger; three bell tolls at game over.
 
 Built with [Kiro](https://kiro.dev) for Kiroween 2026 (Costume Contest).
 
-![Jack O’ Merge mid-game: a wisp and jack-o'-lanterns in a glass jar under a full moon, the score panel on the left, the merge guide on the right, and a "New tier: Wisp" toast](docs/screenshot.png)
+![Jack O’ Merge mid-game: a sleeping Harvest Moon among jack-o'-lanterns in a glass jar under a full moon, the score panel on the left, the merge guide on the right with every tier unlocked, and a "New tier: Harvest Moon" toast](docs/screenshot.png)
+
+## Screenshots
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/start-screen.png" alt="Start screen: the Jack O’ Merge title with a glowing pumpkin O’, the how-to-play list, and an orange Start button"></td>
+    <td width="50%"><img src="docs/new-tier.png" alt="A Wisp has just been merged: a 'New tier: Wisp' toast over the jar, the Wisp lit up in the merge guide, and a New best badge"></td>
+  </tr>
+  <tr>
+    <td><b>Start screen.</b> How to play, in four lines.</td>
+    <td><b>A new tier.</b> The first Wisp of the run unlocks in the merge guide.</td>
+  </tr>
+  <tr>
+    <td><img src="docs/danger.png" alt="The jar is overflowing: the doom line has turned red, a skull badge shows 0.8 seconds left, and the items above the line have dashed red outlines"></td>
+    <td><img src="docs/game-over.png" alt="Game over dialog: 'The dead have woken', a final score of 638, a New best badge, and the highest tier reached, Ghost"></td>
+  </tr>
+  <tr>
+    <td><b>Danger.</b> The countdown, the outlines, and a chain of merges trying to save the run.</td>
+    <td><b>Game over.</b> Final score, best score, and the highest tier you reached.</td>
+  </tr>
+  <tr>
+    <td><img src="docs/light-mode.png" alt="Light mode: a warm white page with a sleeping pumpkin, the text 'Shh… the pumpkins are sleeping.', and a Wake them up button"></td>
+    <td align="center"><img src="docs/phone.png" width="220" alt="The game on a phone: a compact score row, the merge guide as a strip of icons, and a Ghost and a Wisp in the jar"></td>
+  </tr>
+  <tr>
+    <td><b>Light mode.</b> The pumpkins sleep and the run pauses until you wake them.</td>
+    <td><b>On a phone.</b> Drag to aim, lift your finger to drop.</td>
+  </tr>
+</table>
 
 ## The merge chain
 
@@ -53,7 +82,7 @@ npm run preview # serve the production build
 npm test        # property-based and unit tests (Vitest + fast-check)
 ```
 
-The build is a static site in `dist/`. Any static host works.
+The build is a static site in `dist/`. Any static host works. On Vercel, import the repository and choose the Vite preset (build command `npm run build`, output directory `dist`); no environment variables are needed.
 
 URL options:
 
@@ -68,7 +97,7 @@ URL options:
 - **Vite + TypeScript (strict)**, Canvas 2D rendering, **Matter.js** physics, no UI framework.
 - `src/engine/`: the rules as pure functions (items, seeded RNG, merging, contact timing, scoring, game over), with no DOM or physics imports.
 - `src/physics/`: the Matter.js jar. `src/render/`: procedural item art, the graveyard scene, effects, and the renderer. `src/audio/`: a Web Audio synth with a generated reverb, plus the music and welcome voice player. `src/ui/`: HUD, merge guide, settings, dialogs, input, and Web Animations helpers. `src/icons/`: vendored open-source icons. `src/game.ts` runs the state machine and a fixed 60 Hz physics step.
-- Item art and scenery are drawn in code from the design tokens in `src/styles/tokens.css`, and every sound effect is synthesized. The only third-party art is icon path data from Lucide and game-icons.net, copied unmodified into `src/icons/` with its licenses. There are no image files (`docs/screenshot.png` is a screenshot of the game, for this README).
+- Item art and scenery are drawn in code from the design tokens in `src/styles/tokens.css`, and every sound effect is synthesized. The only third-party art is icon path data from Lucide and game-icons.net, copied unmodified into `src/icons/` with its licenses. The game ships no image files; the PNGs in `docs/` are screenshots for this README.
 - The only audio files are in `src/audio/`: the generated background music (`something-stirs-in-the-patch.mp3`, 3:45, 2.7 MB) and the welcome voice (`halloween-is-here.mp3`, 5 s, 65 KB), both 96 kbps MP3. The music is fetched only after the first click or key press, so it never slows the first load.
 
 ## Built with Kiro
