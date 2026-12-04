@@ -2,14 +2,14 @@
 
 Tasks marked `*` are optional. Property tests for `src/engine/` are required. Finish each task with `npm test` and `npm run build` passing, then commit.
 
-- [ ] 1. Engine: items and seeded RNG
-  - [ ] 1.1 Implement `src/engine/items.ts`
+- [x] 1. Engine: items and seeded RNG
+  - [x] 1.1 Implement `src/engine/items.ts`
     - `Level` type, `MAX_LEVEL`, `ITEMS` table (names and radii from design.md), `radiusFor`, `nameFor`, `nextLevel`, `isLevel`
     - _Requirements: 1.6, 4.7_
-  - [ ] 1.2 Implement `src/engine/rng.ts`
+  - [x] 1.2 Implement `src/engine/rng.ts`
     - mulberry32 `createRng`, `SPAWN_WEIGHTS` 4:3:2:1, `rollSpawnLevel`, strict `parseSeed`, `randomSeed`
     - _Requirements: 3.1, 3.3, 3.4_
-  - [ ] 1.3 Write property tests for the RNG
+  - [x] 1.3 Write property tests for the RNG
     - **Property 7: Spawn levels stay in range and all appear**
     - **Property 8: Determinism**
     - **Property 10: Seed parsing**
