@@ -1,0 +1,28 @@
+# Jack-o-Merge: Product
+
+## One line
+A haunted drop-and-merge game: drop spooky items into a jar, merge two identical items into the next one up the chain, and stop the pile from crossing the doom line.
+
+## Audience
+Anyone, including kids and older players. Understandable in 5 seconds. No account, no backend, no permissions.
+
+## Merge chain (8 levels)
+1 Seed -> 2 Sprout -> 3 Gourd -> 4 Pumpkin -> 5 Jack-o'-Lantern -> 6 Wisp -> 7 Ghost -> 8 Harvest Moon.
+Two Harvest Moons that touch vanish for a big bonus.
+
+## Rules
+- The player moves a dropper left/right above the jar (mouse, touch, or arrow keys) and drops with click, tap, or Space.
+- The next item is random from levels 1 to 4. A preview shows what is next.
+- Two items of the same level that touch merge into one item of the next level at their midpoint, with a score gain.
+- Game over: any item stays above the doom line for 2 continuous seconds.
+- Best score saved in localStorage.
+
+## Non-negotiables
+- Fully playable with keyboard only, and with touch.
+- A "Plain mode" that removes glow, particles, screen shake, and audio, without changing gameplay.
+- No data is collected or sent anywhere. No network calls at runtime.
+- All art and sound are procedural (SVG, CSS, Canvas, Web Audio). No third-party art or audio files.
+- No flashing faster than 3 times per second.
+
+## Out of scope
+Accounts, leaderboards, multiplayer, ads, purchases, backend.

@@ -1,0 +1,16 @@
+/* Violet Void design tokens. Source of truth: .kiro/steering/design-system.md */
+:root {
+  --void:        #0B0713; /* page background, near-black violet */
+  --deep:        #140C24; /* jar interior, panels */
+  --surface:     #1E1236; /* cards, HUD */
+  --raised:      #2A1A4A; /* hover, raised surfaces */
+  --border:      #3D2766; /* hairlines, jar walls (decorative only) */
+  --primary:     #8B5CF6; /* buttons, focus rings, key UI */
+  --primary-lo:  #6D28D9; /* pressed state, primary button fill */
+  --glow:        #A78BFA; /* highlights, links, glow, small text on dark */
+  --text:        #F3EEFF; /* body text */
+  --muted:       #B8A9D9; /* secondary text */
+  --pumpkin:     #FF8A1F; /* pumpkins, jack-o'-lanterns, score highlights */
+  --ecto:        #7CF5D0; /* ghosts, wisps, success */
+  --danger:      #FF6B8A; /* doom line, game over, warnings */
+}
