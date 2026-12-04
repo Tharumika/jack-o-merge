@@ -352,6 +352,35 @@ export function levelTint(p: Palette, level: Level): Rgb {
   }
 }
 
+/** Relative luminance (WCAG) of a token color, for picking readable text on it. */
+function luminance(c: Rgb): number {
+  const [r, g, b] = c.map((v) => {
+    const s = v / 255;
+    return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+// Plain mode: a flat numbered disc. The number and the size keep the levels distinct without
+// color or art (Req 7.2, 8.7).
+function plainDisc(a: Art, level: Level): void {
+  const { ctx, r, p } = a;
+  const fill = levelTint(p, level);
+  ctx.beginPath();
+  ctx.arc(0, 0, r * 0.96, 0, Math.PI * 2);
+  ctx.fillStyle = css(fill);
+  ctx.fill();
+  ctx.lineWidth = Math.max(2, r * 0.06);
+  ctx.strokeStyle = css(p.void, 0.75);
+  ctx.stroke();
+  const ink = luminance(fill) > 0.18 ? p.void : p.text;
+  ctx.fillStyle = css(ink);
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = `600 ${Math.max(14, r * 0.9)}px Inter, system-ui, sans-serif`;
+  ctx.fillText(String(level), 0, r * 0.04);
+}
+
 export interface Sprite {
   readonly canvas: HTMLCanvasElement;
   /** Half the sprite's size in logical units (radius plus glow padding). */
@@ -360,17 +389,42 @@ export interface Sprite {
 
 export interface SpriteCache {
   get(level: Level): Sprite;
+  /** Soft light behind glowing levels (5 to 8), drawn with a flicker; null when there is none. */
+  halo(level: Level): Sprite | null;
   readonly px: number;
   readonly glow: boolean;
+  readonly plain: boolean;
 }
 
-/** Renders every level once at `px` device pixels per logical unit (Req 9.2). */
-export function createSpriteCache(p: Palette, px: number, glow: boolean): SpriteCache {
+function haloSprite(p: Palette, px: number, level: Level): Sprite {
+  const r = radiusFor(level) * 1.75;
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = Math.ceil(r * 2 * px);
+  const ctx = canvas.getContext('2d');
+  if (ctx !== null) {
+    const tint = level === 5 ? p.pumpkin : level === 8 ? mix(p.text, p.pumpkin, 0.25) : p.ecto;
+    const g = ctx.createRadialGradient(r * px, r * px, 0, r * px, r * px, r * px);
+    g.addColorStop(0, css(tint, 0.38));
+    g.addColorStop(0.45, css(tint, 0.14));
+    g.addColorStop(1, css(tint, 0));
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+  }
+  return { canvas, half: r };
+}
+
+/**
+ * Renders every level once at `px` device pixels per logical unit (Req 9.2).
+ * `plain` swaps the art for numbered discs (Plain mode), which never glow.
+ */
+export function createSpriteCache(p: Palette, px: number, glow: boolean, plain = false): SpriteCache {
+  const shine = glow && !plain;
   const sprites: Sprite[] = [];
+  const halos: Array<Sprite | null> = [];
   for (let i = 1; i <= MAX_LEVEL; i++) {
     const level = i as Level;
     const r = radiusFor(level);
-    const pad = (glow ? r * 0.45 : 0) + 4;
+    const pad = (shine ? r * 0.45 : 0) + 4;
     const half = r + pad;
     const canvas = document.createElement('canvas');
     canvas.width = canvas.height = Math.ceil(half * 2 * px);
@@ -378,9 +432,12 @@ export function createSpriteCache(p: Palette, px: number, glow: boolean): Sprite
     if (ctx !== null) {
       ctx.setTransform(px, 0, 0, px, half * px, half * px);
       ctx.lineJoin = 'round';
-      DRAW[level]({ ctx, r, p, glow, px });
+      const art: Art = { ctx, r, p, glow: shine, px };
+      if (plain) plainDisc(art, level);
+      else DRAW[level](art);
     }
     sprites.push({ canvas, half });
+    halos.push(shine && level >= 5 ? haloSprite(p, px, level) : null);
   }
-  return { get: (level) => sprites[level - 1], px, glow };
+  return { get: (level) => sprites[level - 1], halo: (level) => halos[level - 1], px, glow: shine, plain };
 }

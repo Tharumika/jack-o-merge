@@ -47,9 +47,15 @@ export interface GameEvents {
   onDrop?(level: Level, x: number): void;
   /**
    * `spawnedId` is the new item's id for merges, null for Harvest Moon vanishes.
-   * `at` is the midpoint of the two removed items, for effects.
+   * `at` is the midpoint of the two removed items, and `parts` are the two removed items as
+   * they were just before the merge (null if either was missing), for effects.
    */
-  onMerge?(result: MergeResult, spawnedId: number | null, at: { x: number; y: number }): void;
+  onMerge?(
+    result: MergeResult,
+    spawnedId: number | null,
+    at: { x: number; y: number },
+    parts: readonly [ItemSnapshot, ItemSnapshot] | null,
+  ): void;
   onScore?(score: number, best: number): void;
 }
 
@@ -131,7 +137,7 @@ export function createGame(opts: GameOptions): Game {
       spawnedId = physics.addItem(m.spawn.level, x, y);
     }
     score = addPoints(score, m.points);
-    events.onMerge?.(m, spawnedId, at);
+    events.onMerge?.(m, spawnedId, at, a && b ? [a, b] : null);
     events.onScore?.(score.score, score.best);
   };
 

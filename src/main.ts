@@ -77,9 +77,10 @@ function boot(): void {
   const settingsEl = document.querySelector<HTMLElement>('#settings');
   if (settingsEl !== null) {
     createSettings(settingsEl, storage, (s) => {
+      // Plain mode includes every reduced-motion change, then also drops glow, art, and audio.
       const calm = s.plain || s.reducedMotion;
-      r.setGlow(!s.plain);
-      effects.setMode({ particles: !s.plain, shake: !calm, fog: !calm, gentle: calm });
+      r.setMode({ glow: !s.plain, plain: s.plain, decor: !calm });
+      effects.setMode({ particles: !s.plain, shake: !calm, fog: !calm, gentle: calm, glow: !s.plain });
       synth.setEnabled(!s.plain && !s.muted);
       document.documentElement.classList.toggle('plain', s.plain);
       hud.refresh();
@@ -150,19 +151,19 @@ function boot(): void {
         hud.setNext(game.view().next);
         synth.drop(level, x);
       },
-      onMerge: (m, spawnedId, at) => {
+      onMerge: (m, spawnedId, at, parts) => {
         const now = performance.now();
         chain = now - lastMergeAt < CHAIN_MS ? chain + 1 : 0;
         lastMergeAt = now;
         if (m.kind === 'merge') {
-          effects.merge(m.spawn.x, m.spawn.y, m.spawn.level, spawnedId, now);
+          effects.merge(m.spawn.x, m.spawn.y, m.spawn.level, spawnedId, now, parts, m.points);
           synth.merge(m.spawn.level, m.spawn.x, chain);
           if (m.spawn.level > topLevel) {
             topLevel = m.spawn.level;
             synth.milestone(m.spawn.level);
           }
         } else {
-          effects.vanish(at.x, at.y, now);
+          effects.vanish(at.x, at.y, now, parts, m.points);
           synth.vanish(at.x);
         }
       },
