@@ -1,3 +1,5 @@
+![Midnight Jack O’ Merge card](<docs/Midnight Jack O’ Merge Card.png>)
+
 # Jack O’ Merge
 
 > ## OH MY GOURD, IT'S AWAKE!
