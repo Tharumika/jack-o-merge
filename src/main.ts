@@ -80,7 +80,7 @@ function boot(): void {
   try {
     renderer = createRenderer(canvas, palette, stage, effects);
   } catch {
-    showFatal('Jack-o-Merge needs a browser with canvas support.');
+    showFatal('Jack O’ Merge needs a browser with canvas support.');
     return;
   }
   const r = renderer;
@@ -321,6 +321,6 @@ function boot(): void {
 try {
   boot();
 } catch (err) {
-  showFatal('Jack-o-Merge could not start. Please reload the page.');
+  showFatal('Jack O’ Merge could not start. Please reload the page.');
   throw err;
 }

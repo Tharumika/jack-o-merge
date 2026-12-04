@@ -1,4 +1,4 @@
-# Jack-o-Merge
+# Jack O’ Merge
 
 > ## OH MY GOURD, IT'S AWAKE!
 > *Merge pumpkins until something looks back.*
@@ -15,7 +15,7 @@ What you see and hear:
 
 Built with [Kiro](https://kiro.dev) for Kiroween 2026 (Costume Contest).
 
-![Jack-o-Merge mid-game: a wisp and jack-o'-lanterns in a glass jar under a full moon, the score panel on the left, the merge guide on the right, and a "New tier: Wisp" toast](docs/screenshot.png)
+![Jack O’ Merge mid-game: a wisp and jack-o'-lanterns in a glass jar under a full moon, the score panel on the left, the merge guide on the right, and a "New tier: Wisp" toast](docs/screenshot.png)
 
 ## The merge chain
 
@@ -86,7 +86,7 @@ The full development journal, including what Kiro got wrong and how it was fixed
 
 ## Credits
 
-- Music: *Something Stirs in the Patch*, generated audio made for Jack-o-Merge.
+- Music: *Something Stirs in the Patch*, generated audio made for Jack O’ Merge.
 - Voice: "Halloween Is Here!" by Somnium_Vox, from Pixabay, under the [Pixabay Content License](https://pixabay.com/service/license-summary/) (attribution not required; given with thanks). Loudness-normalized and re-encoded for the game.
 - [halloween.js](https://github.com/rogulia/halloween.js) by Iurii Rogulia, MIT License. RIP tombstones and corner-web effects adapted for the game backdrop.
 - [Matter.js](https://github.com/liabru/matter-js) by Liam Brummitt, MIT License.

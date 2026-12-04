@@ -3,9 +3,9 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="description" content="Jack-o-Merge: drop, merge, and don't wake the dead." />
+    <meta name="description" content="Jack O’ Merge: drop, merge, and don't wake the dead." />
     <meta name="color-scheme" content="dark" />
-    <title>Jack-o-Merge</title>
+    <title>Jack O’ Merge · Don’t wake the dead</title>
     <!-- Empty icon so the browser does not request /favicon.ico; main.ts draws the real one. -->
     <link rel="icon" href="data:," />
     <!-- Linked here, not imported from main.ts, so the page is styled from its first paint. -->
@@ -17,7 +17,7 @@
   <body>
     <!-- Loading skeleton: a dark preview of the layout until the game has drawn its first frame. -->
     <div id="boot" class="boot" role="status">
-      <span class="visually-hidden">Loading Jack-o-Merge…</span>
+      <span class="visually-hidden">Loading Jack O’ Merge…</span>
       <div class="boot-shell" aria-hidden="true">
         <div class="boot-topbar">
           <div class="boot-brand">
@@ -62,7 +62,7 @@
         </div>
       </div>
     </div>
-    <noscript><p class="fatal">Jack-o-Merge needs JavaScript to run.</p></noscript>
+    <noscript><p class="fatal">Jack O’ Merge needs JavaScript to run.</p></noscript>
 
     <!-- Night sky, drifting fog, and a graveyard skyline behind the whole page. Decorative. -->
     <div class="backdrop" aria-hidden="true">
@@ -102,7 +102,7 @@
         <div class="brand">
           <span class="brand-mark"><i data-icon="ghost"></i></span>
           <div class="brand-text">
-            <h1 class="title">Jack-o-Merge</h1>
+            <h1 class="title">Jack <span class="title-o">O’</span> Merge</h1>
             <p class="brand-tag">Drop. Merge. Don't wake the dead.</p>
           </div>
         </div>
@@ -141,7 +141,7 @@
               role="img"
               aria-label="The jar. Aim with the mouse, a finger, or the left and right arrow keys. Drop with a click, a tap, or Space."
             >
-              Jack-o-Merge needs a browser with canvas support.
+              Jack O’ Merge needs a browser with canvas support.
             </canvas>
 
             <div id="toasts" class="toasts" aria-hidden="true"></div>
@@ -152,7 +152,7 @@
                   <i data-icon="pumpkin-lantern" class="start-lantern"></i>
                   <i data-icon="ghost" class="start-ghost"></i>
                 </div>
-                <h2 id="start-title" class="overlay-title">Jack-o-Merge</h2>
+                <h2 id="start-title" class="overlay-title">Jack <span class="title-o">O’</span> Merge</h2>
                 <p class="tagline">Drop. Merge. Don't wake the dead.</p>
                 <ol class="how-to">
                   <li><span class="how-key">Aim</span><span>mouse, finger, or <kbd>←</kbd> <kbd>→</kbd></span></li>
