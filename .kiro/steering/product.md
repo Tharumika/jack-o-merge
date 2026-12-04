@@ -19,7 +19,8 @@ Two Harvest Moons that touch vanish for a big bonus.
 
 ## Non-negotiables
 - Fully playable with keyboard only, and with touch.
-- A "Plain mode" that draws items as numbered discs and removes glow, particles, screen shake, decorative motion, and audio, without changing gameplay.
+- Dark mode is the default and is never stored: the game always opens on the Start screen, ready to play.
+- A "Light mode" toggle puts the pumpkins to sleep: the Run pauses exactly where it is (items, velocities, score, next item, doom countdown) and the page fades to warm white with a sleeping pumpkin and "Wake them up 🌙". Waking fades back to night, the pumpkins glow once, and the Run resumes (or the Start screen returns if no Run had started). Light mode never changes a rule.
 - No data is collected or sent anywhere. No network calls at runtime.
 - Item art, scenery, and sound are procedural (SVG, CSS, Canvas, Web Audio). No image or audio files.
 - The only third-party art is open-source icon path data, vendored unmodified in `src/icons/` with its license and credited in README.md: Lucide (ISC) for UI icons, game-icons.net (CC BY 3.0) for Halloween silhouettes. Add an icon only from these sets, with its author.

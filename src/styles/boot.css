@@ -1,0 +1,546 @@
+/* Loading skeleton: a dark preview of the layout (header, HUD, jar with the start card, merge
+   guide) shown from the very first paint until the game has drawn its first frame. Linked from
+   index.html's head, after tokens.css and base.css, so it applies before anything is visible.
+   Sizes follow the real layout in base.css, so the swap to the game does not jump. */
+
+.boot {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  overflow: hidden;
+  background:
+    radial-gradient(120% 60% at 50% -12%, color-mix(in srgb, var(--primary) 26%, transparent), transparent 62%),
+    radial-gradient(50% 36% at 88% 6%, color-mix(in srgb, var(--glow) 10%, transparent), transparent 70%),
+    linear-gradient(to bottom, var(--deep), var(--void) 72%);
+  transition:
+    opacity 360ms ease,
+    visibility 0s linear 360ms;
+}
+
+/* main.ts adds .is-ready once the first frame is drawn and the fonts are in. */
+.is-ready .boot {
+  opacity: 0;
+  visibility: hidden;
+}
+
+/* A soft violet sheen sweeps across the whole preview: one pass every 1.8 s. */
+.boot::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    105deg,
+    transparent 30%,
+    color-mix(in srgb, var(--glow) 9%, transparent) 46%,
+    color-mix(in srgb, var(--text) 6%, transparent) 50%,
+    color-mix(in srgb, var(--glow) 9%, transparent) 54%,
+    transparent 70%
+  );
+  transform: translateX(-100%);
+  animation: boot-sheen 1.8s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes boot-sheen {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+.boot-shell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  height: 100%;
+  padding: 8px 16px 16px;
+}
+
+/* Bones: the rounded placeholders. */
+.bone {
+  display: block;
+  height: 12px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--raised) 85%, transparent);
+}
+
+.bone-circle {
+  border-radius: 999px;
+}
+
+.bone-warm {
+  background: color-mix(in srgb, var(--pumpkin) 22%, var(--raised));
+}
+
+.bone-panel {
+  border-radius: 12px;
+}
+
+/* ---------- Header ---------- */
+
+.boot-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  max-width: 1200px;
+  min-height: 56px;
+}
+
+.boot-brand {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.boot-mark {
+  width: 48px;
+  height: 48px;
+  flex: none;
+}
+
+.boot-brand-text {
+  display: grid;
+  gap: 8px;
+}
+
+.boot-title {
+  width: 176px;
+  height: 24px;
+}
+
+.boot-tag {
+  width: 232px;
+  height: 10px;
+}
+
+.boot-toggles {
+  display: flex;
+  gap: 8px;
+}
+
+.boot-toggle {
+  width: 176px;
+  height: 48px;
+}
+
+.boot-toggle + .boot-toggle {
+  width: 152px;
+}
+
+/* ---------- Layout and panels ---------- */
+
+.boot-layout {
+  display: grid;
+  grid-template-columns: 248px minmax(0, 1fr) 264px;
+  grid-template-areas: 'hud stage guide';
+  align-items: start;
+  gap: 24px;
+  width: 100%;
+  max-width: 1200px;
+}
+
+.boot-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--surface) 74%, transparent);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--glow) 16%, transparent),
+    0 24px 48px color-mix(in srgb, var(--void) 55%, transparent);
+}
+
+.boot-label {
+  width: 64px;
+  height: 10px;
+}
+
+.boot-stat {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+}
+
+/* Heights measured from the real HUD (score, best, next) and guide, so nothing jumps. */
+.boot-hud > .boot-stat:nth-child(1) {
+  min-height: 74px;
+}
+
+.boot-hud > .boot-stat:nth-child(2) {
+  min-height: 59px;
+}
+
+.boot-hud > .boot-stat:nth-child(3) {
+  min-height: 93px;
+}
+
+.boot-score {
+  width: 56px;
+  height: 48px;
+  border-radius: 12px;
+}
+
+.boot-best {
+  width: 40px;
+  height: 32px;
+  border-radius: 12px;
+}
+
+.boot-next {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.boot-preview {
+  width: 64px;
+  height: 64px;
+  flex: none;
+  border-radius: 12px;
+}
+
+.boot-line {
+  width: 72px;
+}
+
+.boot-hints {
+  display: grid;
+  align-content: space-evenly;
+  min-height: 153px;
+  padding-top: 16px;
+  border-top: 1px solid color-mix(in srgb, var(--glow) 14%, transparent);
+}
+
+.boot-hints .bone:nth-child(1) {
+  width: 88%;
+}
+
+.boot-hints .bone:nth-child(2) {
+  width: 76%;
+}
+
+.boot-hints .bone:nth-child(3) {
+  width: 64%;
+}
+
+.boot-hud {
+  grid-area: hud;
+}
+
+.boot-guide {
+  grid-area: guide;
+  gap: 8px;
+}
+
+.boot-guide > .boot-label {
+  margin: 6px 0 13px;
+}
+
+.boot-foot {
+  display: grid;
+  align-content: center;
+  min-height: 59px;
+  margin-top: 8px;
+  padding-top: 16px;
+  border-top: 1px solid color-mix(in srgb, var(--glow) 14%, transparent);
+}
+
+.boot-foot .bone {
+  width: 80%;
+}
+
+.boot-row {
+  display: grid;
+  grid-template-columns: 40px 1fr;
+  align-items: center;
+  gap: 16px;
+  min-height: 49px;
+  padding: 4px 8px;
+}
+
+/* "Jack-o'-Lantern" wraps onto two lines in the real guide. */
+.boot-guide > .boot-row:nth-child(6) {
+  min-height: 69px;
+}
+
+.boot-row .bone-circle {
+  width: 32px;
+  height: 32px;
+  justify-self: center;
+}
+
+.boot-row-text {
+  display: grid;
+  gap: 8px;
+}
+
+.boot-row-text .bone:first-child {
+  width: 72%;
+}
+
+.boot-row-text .bone:last-child {
+  width: 48%;
+  height: 10px;
+}
+
+/* ---------- The jar ---------- */
+
+.boot-stage {
+  grid-area: stage;
+  display: flex;
+  justify-content: center;
+  min-width: 0;
+}
+
+/* Same fit as the canvas: 2:3, below the header, never wider than 720px. */
+.boot-board {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: min(100%, calc((100dvh - 96px) * 2 / 3), 720px);
+  aspect-ratio: 2 / 3;
+  border-radius: 12px;
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--surface) 70%, var(--primary-lo)), var(--deep) 45%, var(--void));
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--glow) 18%, transparent),
+    0 0 48px color-mix(in srgb, var(--primary) 22%, transparent),
+    0 32px 64px color-mix(in srgb, var(--void) 70%, transparent);
+}
+
+/* The glass walls of the jar, as a faint outline. */
+.boot-board::before {
+  content: '';
+  position: absolute;
+  inset: 16.7% 6% 4% 6%;
+  border: 3px solid color-mix(in srgb, var(--glow) 16%, transparent);
+  border-top: none;
+  border-radius: 0 0 12px 12px;
+}
+
+.boot-card {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+  width: min(84%, 400px);
+  padding: 24px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--surface) 80%, transparent);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--glow) 22%, transparent),
+    0 0 64px color-mix(in srgb, var(--primary) 30%, transparent);
+}
+
+.boot-lantern {
+  width: 80px;
+  height: 80px;
+}
+
+.boot-heading {
+  width: 72%;
+  height: 40px;
+  border-radius: 12px;
+}
+
+.boot-tagline {
+  width: 80%;
+}
+
+.boot-howto {
+  display: grid;
+  gap: 16px;
+  width: 100%;
+  padding: 16px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--deep) 80%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--glow) 14%, transparent);
+}
+
+.boot-howto .bone:nth-child(odd) {
+  width: 90%;
+}
+
+.boot-howto .bone:nth-child(even) {
+  width: 70%;
+}
+
+.boot-cta {
+  width: 144px;
+  height: 56px;
+}
+
+/* ---------- Tablets: jar left, HUD and guide stacked on the right ---------- */
+
+@media (max-width: 1023px) {
+  .boot-layout {
+    grid-template-columns: minmax(0, 1fr) 248px;
+    grid-template-areas:
+      'stage hud'
+      'stage guide';
+    gap: 16px;
+  }
+  .boot-hud {
+    gap: 8px;
+  }
+  .boot-hud > .boot-stat:nth-child(1) {
+    min-height: 65px;
+  }
+  .boot-hints {
+    display: none;
+  }
+  .boot-guide {
+    gap: 4px;
+  }
+  .boot-guide > .boot-label {
+    margin-bottom: 17px;
+  }
+  .boot-foot {
+    margin-top: 12px;
+  }
+  .boot-row {
+    min-height: 41px;
+    padding: 0 8px;
+  }
+  .boot-guide > .boot-row:nth-child(6),
+  .boot-guide > .boot-row:nth-child(9) {
+    min-height: 61px;
+  }
+  .boot-toggle,
+  .boot-toggle + .boot-toggle {
+    width: 136px;
+  }
+}
+
+/* ---------- Phones: HUD row, guide strip, then the jar ---------- */
+
+@media (max-width: 639px) {
+  .boot-shell {
+    padding: 8px;
+  }
+  .boot-topbar {
+    min-height: 48px;
+  }
+  .boot-mark {
+    width: 40px;
+    height: 40px;
+  }
+  .boot-title {
+    width: 128px;
+    height: 20px;
+  }
+  .boot-tag {
+    display: none;
+  }
+  .boot-toggle,
+  .boot-toggle + .boot-toggle {
+    width: 76px;
+  }
+  .boot-layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'hud' 'guide' 'stage';
+    gap: 8px;
+  }
+  .boot-panel {
+    padding: 8px 16px;
+  }
+  .boot-hud {
+    flex-direction: row;
+    align-items: center;
+    gap: 16px;
+    min-height: 76px;
+  }
+  .boot-hud > .boot-stat:nth-child(3) {
+    margin-left: auto;
+  }
+  .boot-next {
+    gap: 8px;
+  }
+  .boot-line {
+    width: 48px;
+  }
+  .boot-score {
+    width: 40px;
+    height: 32px;
+  }
+  .boot-best {
+    width: 32px;
+    height: 24px;
+  }
+  .boot-preview {
+    width: 40px;
+    height: 40px;
+  }
+  .boot-guide {
+    flex-direction: row;
+    justify-content: space-between;
+    padding: 8px;
+  }
+  .boot-guide > .boot-label,
+  .boot-foot {
+    display: none;
+  }
+  .boot-hud > .boot-stat:nth-child(n) {
+    min-height: 0;
+  }
+  .boot-row,
+  .boot-guide > .boot-row:nth-child(n) {
+    display: block;
+    min-height: 0;
+    padding: 0;
+  }
+  .boot-row-text {
+    display: none;
+  }
+  /* The jar fills the width, or the height left under the HUD and guide strip. */
+  .boot-board {
+    width: min(100%, calc((100dvh - 232px) * 2 / 3));
+  }
+  .boot-card {
+    gap: 8px;
+    padding: 16px;
+  }
+  .boot-lantern,
+  .boot-heading {
+    display: none;
+  }
+  .boot-howto {
+    gap: 8px;
+    padding: 8px;
+  }
+}
+
+@media (max-height: 700px) {
+  .boot-lantern {
+    display: none;
+  }
+}
+
+/* Very short phones: the game drops the guide strip to give the jar the room. */
+@media (max-width: 639px) and (max-height: 600px) {
+  .boot-guide {
+    display: none;
+  }
+  .boot-board {
+    width: min(100%, calc((100dvh - 172px) * 2 / 3));
+  }
+}
+
+@media (max-width: 400px) {
+  .boot-mark {
+    display: none;
+  }
+  .boot-toggle,
+  .boot-toggle + .boot-toggle {
+    width: 64px;
+  }
+}
+
+/* Reduced motion: a still preview and an instant swap. */
+@media (prefers-reduced-motion: reduce) {
+  .boot::after {
+    display: none;
+  }
+}

@@ -22,9 +22,9 @@ const SHAKE_MS = 200;
 const SHAKE_UNITS = 4;
 
 export interface EffectsMode {
-  /** Embers. Off in Plain mode (Req 7.2). */
+  /** Embers. */
   readonly particles: boolean;
-  /** Off in Plain mode and under reduced motion (Req 7.2, 7.4). */
+  /** Off under reduced motion (Req 7.4). */
   readonly shake: boolean;
   readonly fog: boolean;
   /**
@@ -32,7 +32,7 @@ export interface EffectsMode {
    * appear in place instead of rising.
    */
   readonly gentle: boolean;
-  /** Glow on the floating points (off in Plain mode). */
+  /** Glow on the floating points. */
   readonly glow: boolean;
 }
 

@@ -55,7 +55,7 @@ function branch(b: CanvasRenderingContext2D, x: number, y: number, angle: number
 
 /**
  * Paints the static scene: sky, stars, moon, graveyard, the glass jar, and a corner cobweb.
- * `glow` adds light halos (off in Plain mode). `b` is already scaled to logical units.
+ * `glow` adds light halos (the board always passes true). `b` is already scaled to logical units.
  */
 export function paintScene(b: CanvasRenderingContext2D, p: Palette, glow: boolean, px: number): void {
   const W = JAR.width;
@@ -233,7 +233,7 @@ interface Bat {
   phase: number;
 }
 
-/** Bats that cross the sky now and then. Decorative: off in Plain mode and for reduced motion. */
+/** Bats that cross the sky now and then. Decorative: off for reduced motion. */
 export function createBats(p: Palette): { draw(ctx: CanvasRenderingContext2D, now: number, on: boolean): void } {
   const bats: Bat[] = [];
   let nextFlock = 4000;

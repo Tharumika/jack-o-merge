@@ -128,6 +128,114 @@ body {
   stroke-dasharray: 3 13;
 }
 
+/* halloween.js-inspired RIP stones and corner webs. They stay behind the app. */
+.halloween-backdrop-detail {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  color: var(--muted);
+  pointer-events: none;
+}
+
+.halloween-screen-corner {
+  position: absolute;
+  top: -16px;
+  width: clamp(96px, 11vw, 152px);
+  height: clamp(96px, 11vw, 152px);
+  color: var(--glow);
+  opacity: 0.24;
+  filter: drop-shadow(0 0 12px color-mix(in srgb, var(--primary) 32%, transparent));
+}
+
+.halloween-screen-corner-left {
+  left: -16px;
+  transform: scaleX(-1);
+}
+
+.halloween-screen-corner-right {
+  right: -16px;
+}
+
+.halloween-web,
+.halloween-tombstone-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.halloween-rip-marker,
+.halloween-tombstone-item {
+  position: absolute;
+  color: var(--border);
+  filter: drop-shadow(0 -8px 18px color-mix(in srgb, var(--primary) 16%, transparent));
+}
+
+.halloween-tombstone-plinth {
+  fill: color-mix(in srgb, var(--border) 72%, var(--muted));
+}
+
+.halloween-tombstone-stone {
+  fill: color-mix(in srgb, var(--surface) 62%, var(--muted));
+}
+
+.halloween-tombstone-cut {
+  fill: var(--text);
+  opacity: 0.18;
+}
+
+.halloween-tombstone-label {
+  fill: var(--deep);
+  opacity: 0.88;
+}
+
+.halloween-rip-marker {
+  bottom: 16px;
+  width: 78px;
+  height: 98px;
+  opacity: 0.32;
+}
+
+.halloween-rip-marker-left {
+  left: 4%;
+  transform: rotate(-5deg) scale(0.92);
+}
+
+.halloween-rip-marker-center {
+  left: 48%;
+  bottom: 2px;
+  transform: rotate(3deg) scale(0.72);
+  opacity: 0.18;
+}
+
+.halloween-rip-marker-right {
+  right: 5%;
+  bottom: 9px;
+  transform: rotate(5deg) scale(1.06);
+}
+
+.halloween-tombstone-item {
+  bottom: 0;
+  width: 58px;
+  height: 73px;
+  transform-origin: bottom center;
+}
+
+@media (max-width: 639px) {
+  .halloween-screen-corner {
+    width: 88px;
+    height: 88px;
+    opacity: 0.18;
+  }
+  .halloween-rip-marker {
+    width: 58px;
+    height: 73px;
+    opacity: 0.24;
+  }
+  .halloween-rip-marker-center {
+    display: none;
+  }
+}
+
 /* ---------- App shell and header ---------- */
 
 .app {
@@ -1254,43 +1362,184 @@ kbd {
   }
 }
 
-/* ---------- Plain mode: no glow (Req 7.2) ---------- */
+/* ---------- Light mode: the page turns warm white and the pumpkins sleep ---------- */
 
-.plain .button-cta,
-.plain .button-cta:hover,
-.plain .dialog,
-.plain .start-card,
-.plain .board,
-.plain .toast,
-.plain .brand-mark,
-.plain .badge-best {
-  box-shadow: 0 0 0 1px var(--border);
+/* A full-page modal dialog. Contrast on --daylight: --void 18.75:1, the body ink 11.8:1,
+   --primary-lo 6.69:1 (focus ring and Zzz), --text on the --primary-lo button 6.25:1. */
+.sleep {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 16px;
+  border: none;
+  color: var(--void);
+  background:
+    radial-gradient(60% 50% at 50% 42%, color-mix(in srgb, var(--pumpkin) 14%, transparent), transparent 70%),
+    var(--daylight);
+  overflow-y: auto;
 }
 
-.plain .dialog {
-  background: var(--surface);
+.sleep[open] {
+  display: grid;
+  place-items: center;
 }
 
-.plain .stat-score .stat-value,
-.plain .final-score {
-  text-shadow: none;
+.sleep::backdrop {
+  background: transparent;
 }
 
-.plain .overlay-title,
-.plain .start-lantern,
-.plain .start-ghost,
-.plain .dialog-art .icon {
-  filter: none;
+/* The default --glow ring is only 2.56:1 on warm white, so the ring turns --primary-lo here. */
+.sleep :focus-visible {
+  outline-color: var(--primary-lo);
 }
 
-/* ---------- Calm: Plain mode or reduced motion, no decorative motion (Req 7.2, 7.4) ---------- */
+.sleep-card {
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+  width: min(100%, 400px);
+  text-align: center;
+}
+
+.sleep-art {
+  position: relative;
+  width: 120px;
+  height: 120px;
+  margin-top: 48px;
+}
+
+.sleep-pumpkin {
+  display: block;
+  width: 120px;
+  height: 120px;
+  transform-origin: 50% 90%;
+  animation: breathe 3.2s ease-in-out infinite;
+  transition: filter 400ms ease;
+}
+
+/* Slow breathing: under 0.4 Hz and a 3% size change, never a flash. */
+@keyframes breathe {
+  50% {
+    transform: scale(1.03, 0.98);
+  }
+}
+
+/* Waking up: the pumpkin lights from within as the page fades back to night. */
+.sleep.is-waking .sleep-pumpkin {
+  filter: drop-shadow(0 0 24px color-mix(in srgb, var(--pumpkin) 75%, transparent)) brightness(1.12);
+}
+
+/* Zzz bubbles rise from the pumpkin's head and fade, one after another. At rest (reduced
+   motion) they sit in a small rising row. */
+.zzz {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--primary-lo);
+  background: color-mix(in srgb, var(--text) 70%, var(--daylight));
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--primary-lo) 30%, transparent);
+  animation: zzz 3.6s ease-in-out infinite;
+}
+
+.zzz-1 {
+  left: 88px;
+  top: 0;
+  width: 24px;
+  height: 24px;
+  font-size: 0.875rem;
+}
+
+.zzz-2 {
+  left: 112px;
+  top: -24px;
+  width: 32px;
+  height: 32px;
+  font-size: 1rem;
+  animation-delay: 1.2s;
+}
+
+.zzz-3 {
+  left: 144px;
+  top: -56px;
+  width: 40px;
+  height: 40px;
+  font-size: 1.25rem;
+  animation-delay: 2.4s;
+}
+
+@keyframes zzz {
+  0% {
+    opacity: 0;
+    transform: translate(-16px, 24px) scale(0.6);
+  }
+  25% {
+    opacity: 1;
+  }
+  70% {
+    opacity: 1;
+    transform: translate(0, 0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(8px, -16px) scale(1.05);
+  }
+}
+
+.sleep-title {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--void);
+}
+
+.sleep-text {
+  margin: 0;
+  font-size: 1.125rem;
+  color: color-mix(in srgb, var(--primary-lo) 55%, var(--void));
+}
+
+.button-wake {
+  min-height: 56px;
+  margin-top: 8px;
+  padding: 8px 32px;
+  font-size: 1.125rem;
+  color: var(--text);
+  background: var(--primary-lo);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--primary) 60%, var(--void)),
+    0 8px 24px color-mix(in srgb, var(--primary-lo) 35%, transparent);
+  transition: box-shadow 150ms ease, transform 150ms ease;
+}
+
+.button-wake:hover {
+  transform: translateY(-1px);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--primary) 60%, var(--void)),
+    0 12px 32px color-mix(in srgb, var(--primary-lo) 45%, transparent);
+}
+
+.button-wake:active {
+  transform: translateY(1px);
+}
+
+/* ---------- Calm: reduced motion, no decorative motion (Req 7.4) ---------- */
 
 .calm .backdrop-stars,
 .calm .fog,
 .calm .brand-mark .icon,
 .calm .start-lantern,
 .calm .start-ghost,
-.calm .toggle .icon-sound path {
+.calm .toggle .icon-sound path,
+.calm .sleep-pumpkin,
+.calm .zzz {
   animation: none;
 }
 
@@ -1304,6 +1553,7 @@ kbd {
 }
 
 .calm .button-cta,
+.calm .button-wake,
 .calm .switch-knob,
 .calm .toggle {
   transition: none;

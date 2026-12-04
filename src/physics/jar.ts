@@ -10,9 +10,9 @@ export const JAR = {
   /** Inner face of the floor. */
   floor: 690,
   /** Top of the drawn jar. Physics walls go higher so items never escape. */
-  rimY: 120,
+  rimY: 215,
   /** Doom line (Req 6.1). */
-  doomY: 150,
+  doomY: 265,
   /** Height where the Dropper holds the current item (Req 2.1). */
   dropY: 70,
   wallThickness: 60,

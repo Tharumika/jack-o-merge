@@ -22,8 +22,15 @@ function isFromControl(e: KeyboardEvent): boolean {
   return e.target instanceof Element && e.target.closest(INTERACTIVE) !== null;
 }
 
-/** Attaches listeners and returns a function that removes them. */
-export function attachInput({ canvas, toLogicalX, target, isPlaying }: InputOptions): () => void {
+export interface InputHandle {
+  /** Forgets held keys and any press in progress, so nothing from before a pause becomes a drop. */
+  release(): void;
+  /** Removes every listener. */
+  detach(): void;
+}
+
+/** Attaches listeners. */
+export function attachInput({ canvas, toLogicalX, target, isPlaying }: InputOptions): InputHandle {
   const held = { left: false, right: false };
   let activePointer: number | null = null;
 
@@ -96,7 +103,13 @@ export function attachInput({ canvas, toLogicalX, target, isPlaying }: InputOpti
   window.addEventListener('keyup', onKeyUp);
   window.addEventListener('blur', onBlur);
 
-  return () => {
+  const release = (): void => {
+    if (activePointer !== null && canvas.hasPointerCapture(activePointer)) canvas.releasePointerCapture(activePointer);
+    activePointer = null;
+    onBlur();
+  };
+
+  const detach = (): void => {
     canvas.removeEventListener('pointermove', onPointerMove);
     canvas.removeEventListener('pointerdown', onPointerDown);
     canvas.removeEventListener('pointerup', onPointerUp);
@@ -105,4 +118,6 @@ export function attachInput({ canvas, toLogicalX, target, isPlaying }: InputOpti
     window.removeEventListener('keyup', onKeyUp);
     window.removeEventListener('blur', onBlur);
   };
+
+  return { release, detach };
 }

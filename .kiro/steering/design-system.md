@@ -18,12 +18,14 @@ Defined in `src/styles/tokens.css`. Never hardcode hex values elsewhere.
 --pumpkin:     #FF8A1F;  /* pumpkins, jack-o'-lanterns, score highlights, CTA fill, doom line at rest */
 --ecto:        #7CF5D0;  /* ghosts, wisps, success, unlocked tiers, new best */
 --danger:      #FF6B8A;  /* doom line in danger, countdown, game over, warnings */
+--daylight:    #FFF7EC;  /* Light mode only: the warm white page while the pumpkins sleep */
 ```
 
 Contrast (WCAG): --text on --void 17.5:1; --muted on --void 9.2:1; --glow on --void 7.3:1;
 --pumpkin on --void 8.5:1; --ecto on --void 15.0:1; --danger on --void 7.3:1.
 Rules: never use --primary as small text on --surface or --raised (below 4.5:1); use --glow or --text instead.
 --border is decorative only (about 1.6:1); never rely on it alone to show state.
+On --daylight (Light mode): --void 18.75:1; --primary-lo 6.69:1; --glow only 2.56:1, so the focus ring there is --primary-lo, and --pumpkin is never text there (2.2:1).
 
 ## Typography (bundle locally with @fontsource packages, no CDN)
 - Display: "Pirata One" for the title and big numbers only.
@@ -49,7 +51,8 @@ Panels are "glass": --surface at about 75% over the page, a 12px backdrop blur, 
 - Default: gentle (fog drift, candle flicker, merge pop, bats, twinkling stars, a bobbing ghost).
 - Merges: the two items flow into the merge point (150 ms), the new item grows from 55% with a small overshoot, a ring spreads, and the points rise from the spot.
 - prefers-reduced-motion: no drift, no shake, no rings, no bats; merge pop reduced to a quick fade; points appear in place; UI animations become fades of at most 150 ms.
-- Plain mode: everything reduced motion does, plus no glow, no particles, no audio, and numbered discs instead of item art. Same gameplay.
+- Light mode: the page fades to --daylight over 600 ms (150 ms with reduced motion); the sleeping pumpkin breathes and Zzz bubbles float up (both still with reduced motion). On waking, each pumpkin in the jar glows once from within (one swell, about 1.5 s, skipped with reduced motion).
+- Loading: until the first frame is drawn, a dark skeleton of the same layout (bones in --raised, warm bones in --pumpkin mixed with --raised) with one soft violet sheen every 1.8 s; still with reduced motion. It fades out in 360 ms. The stylesheets are linked in index.html's head, so the page never paints unstyled.
 - Never flash more than 3 times per second. Danger pulses are 1 Hz.
 
 ## Accessibility
@@ -61,4 +64,4 @@ Panels are "glass": --surface at about 75% over the page, a 12px backdrop blur, 
 ## Item look (procedural SVG, one function per level)
 Seed (tiny, --pumpkin dark), Sprout (green-violet), Gourd (pale orange), Pumpkin (--pumpkin), Jack-o'-Lantern (--pumpkin with glowing --glow face),
 Wisp (--ecto flame), Ghost (white-violet with --ecto glow), Harvest Moon (large pale yellow-violet disc). Radius grows about 1.32x per level.
-Levels 5 to 8 also get a soft halo with a slow candle flicker. In Plain mode each level is a flat disc in its tint with its level number, drawn upright.
+Levels 5 to 8 also get a soft halo with a slow candle flicker.

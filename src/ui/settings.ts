@@ -1,30 +1,32 @@
-// Plain mode and sound toggles, plus the system reduced-motion preference (Req 7.1 to 7.4).
+// The Light mode and Sound toggles, plus the system reduced-motion preference (Req 7.3, 7.4).
+// Light mode is never stored: the game always opens at night (Dark), ready to play.
 import type { KeyValueStore } from '../engine/score';
 import { icon, type IconName } from '../icons';
 
 export const SETTINGS_KEY = 'jack-o-merge:settings';
 
 export interface Settings {
-  readonly plain: boolean;
   readonly muted: boolean;
   /** From `prefers-reduced-motion: reduce`; not stored. */
   readonly reducedMotion: boolean;
 }
 
 interface Stored {
-  readonly plain: boolean;
   readonly muted: boolean;
 }
 
-/** Parses stored settings; anything unexpected falls back to off (design.md, Data Models). */
+/**
+ * Parses stored settings; anything unexpected falls back to off (design.md, Data Models).
+ * Older saves may still hold a `plain` flag from the retired Plain mode; it is ignored.
+ */
 export function parseSettings(raw: string | null): Stored {
-  const fallback = { plain: false, muted: false };
+  const fallback = { muted: false };
   if (raw === null) return fallback;
   try {
     const v: unknown = JSON.parse(raw);
     if (typeof v !== 'object' || v === null) return fallback;
     const o = v as Record<string, unknown>;
-    return { plain: o.plain === true, muted: o.muted === true };
+    return { muted: o.muted === true };
   } catch {
     return fallback;
   }
@@ -40,7 +42,7 @@ function readStored(store: KeyValueStore | null): Stored {
 
 function writeStored(store: KeyValueStore | null, s: Stored): void {
   try {
-    store?.setItem(SETTINGS_KEY, JSON.stringify({ plain: s.plain, muted: s.muted }));
+    store?.setItem(SETTINGS_KEY, JSON.stringify({ muted: s.muted }));
   } catch {
     // Storage blocked: the setting still applies for this visit.
   }
@@ -86,36 +88,45 @@ function toggleButton(
   };
 }
 
+export interface SettingsControls {
+  get(): Settings;
+  /** Shows Light mode as on or off (when "Wake them up" brings back the night). */
+  setLight(on: boolean): void;
+}
+
+/**
+ * `onChange` gets the stored and system settings; `onLight` gets each Light mode choice.
+ */
 export function createSettings(
   container: HTMLElement,
   store: KeyValueStore | null,
   onChange: (s: Settings) => void,
-): { get(): Settings } {
+  onLight: (on: boolean) => void,
+): SettingsControls {
   const motionQuery = typeof window.matchMedia === 'function' ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
   let stored = readStored(store);
   let reducedMotion = motionQuery?.matches ?? false;
 
   const current = (): Settings => ({ ...stored, reducedMotion });
+  let light = false;
   const apply = (): void => {
-    plainButton.set(stored.plain);
-    // Plain mode always silences audio, so show Sound as off and locked while it is on.
-    soundButton.set(!stored.muted && !stored.plain);
-    soundButton.el.disabled = stored.plain;
-    soundButton.el.title = stored.plain ? 'Plain mode turns sound off' : '';
+    soundButton.set(!stored.muted);
     onChange(current());
   };
 
-  const plainButton = toggleButton('Plain mode', { on: 'contrast', off: 'contrast' }, 'icon-plain', () => {
-    stored = { ...stored, plain: !stored.plain };
-    writeStored(store, stored);
-    apply();
+  // Night is the default; the sun means the pumpkins are asleep.
+  const lightButton = toggleButton('Light mode', { on: 'sun', off: 'moon' }, 'icon-theme', () => {
+    light = !light;
+    lightButton.set(light);
+    onLight(light);
   });
+  lightButton.set(false);
   const soundButton = toggleButton('Sound', { on: 'volume-2', off: 'volume-x' }, 'icon-sound', () => {
     stored = { ...stored, muted: !stored.muted };
     writeStored(store, stored);
     apply();
   });
-  container.replaceChildren(plainButton.el, soundButton.el);
+  container.replaceChildren(lightButton.el, soundButton.el);
 
   motionQuery?.addEventListener('change', (e) => {
     reducedMotion = e.matches;
@@ -123,5 +134,11 @@ export function createSettings(
   });
 
   apply();
-  return { get: current };
+  return {
+    get: current,
+    setLight(on) {
+      light = on;
+      lightButton.set(on);
+    },
+  };
 }

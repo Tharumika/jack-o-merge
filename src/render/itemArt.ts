@@ -8,7 +8,7 @@ interface Art {
   readonly ctx: CanvasRenderingContext2D;
   readonly r: number;
   readonly p: Palette;
-  /** Glow on (off in Plain mode, Req 7.2). */
+  /** Glow on (off for the favicon, which has no room for it). */
   readonly glow: boolean;
   /** Device pixels per logical unit; canvas shadowBlur ignores transforms. */
   readonly px: number;
@@ -352,33 +352,40 @@ export function levelTint(p: Palette, level: Level): Rgb {
   }
 }
 
-/** Relative luminance (WCAG) of a token color, for picking readable text on it. */
-function luminance(c: Rgb): number {
-  const [r, g, b] = c.map((v) => {
-    const s = v / 255;
-    return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
-  });
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-}
-
-// Plain mode: a flat numbered disc. The number and the size keep the levels distinct without
-// color or art (Req 7.2, 8.7).
-function plainDisc(a: Art, level: Level): void {
-  const { ctx, r, p } = a;
-  const fill = levelTint(p, level);
+/**
+ * A pumpkin fast asleep, for the Light mode card: closed eyes, a small round mouth, and rosy
+ * cheeks, carved dark because its candle is out. Fills a `cssPx` square canvas.
+ */
+export function paintSleepingPumpkin(canvas: HTMLCanvasElement, p: Palette, cssPx: number): void {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = canvas.height = Math.round(cssPx * dpr);
+  const ctx = canvas.getContext('2d');
+  if (ctx === null) return;
+  const r = cssPx * 0.44;
+  ctx.setTransform(dpr, 0, 0, dpr, (cssPx / 2) * dpr, cssPx * 0.54 * dpr);
+  ctx.lineJoin = 'round';
+  const a: Art = { ctx, r, p, glow: false, px: dpr };
+  pumpkinBody(a, p.pumpkin);
+  shine(a, -r * 0.38, -r * 0.34, r * 0.12, r * 0.2, 0.22);
+  const carved = css(mix(p.pumpkin, p.void, 0.72));
+  ctx.lineCap = 'round';
+  ctx.lineWidth = Math.max(2, r * 0.07);
+  ctx.strokeStyle = carved;
+  for (const side of [-1, 1]) {
+    ctx.beginPath();
+    ctx.arc(side * r * 0.3, -r * 0.12, r * 0.15, 0.15 * Math.PI, 0.85 * Math.PI);
+    ctx.stroke();
+  }
   ctx.beginPath();
-  ctx.arc(0, 0, r * 0.96, 0, Math.PI * 2);
-  ctx.fillStyle = css(fill);
+  ctx.ellipse(0, r * 0.3, r * 0.08, r * 0.11, 0, 0, Math.PI * 2);
+  ctx.fillStyle = carved;
   ctx.fill();
-  ctx.lineWidth = Math.max(2, r * 0.06);
-  ctx.strokeStyle = css(p.void, 0.75);
-  ctx.stroke();
-  const ink = luminance(fill) > 0.18 ? p.void : p.text;
-  ctx.fillStyle = css(ink);
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.font = `600 ${Math.max(14, r * 0.9)}px Inter, system-ui, sans-serif`;
-  ctx.fillText(String(level), 0, r * 0.04);
+  ctx.fillStyle = css(mix(p.danger, p.text, 0.35), 0.45);
+  for (const side of [-1, 1]) {
+    ctx.beginPath();
+    ctx.ellipse(side * r * 0.54, r * 0.12, r * 0.12, r * 0.07, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
 }
 
 export interface Sprite {
@@ -393,7 +400,6 @@ export interface SpriteCache {
   halo(level: Level): Sprite | null;
   readonly px: number;
   readonly glow: boolean;
-  readonly plain: boolean;
 }
 
 function haloSprite(p: Palette, px: number, level: Level): Sprite {
@@ -413,12 +419,9 @@ function haloSprite(p: Palette, px: number, level: Level): Sprite {
   return { canvas, half: r };
 }
 
-/**
- * Renders every level once at `px` device pixels per logical unit (Req 9.2).
- * `plain` swaps the art for numbered discs (Plain mode), which never glow.
- */
-export function createSpriteCache(p: Palette, px: number, glow: boolean, plain = false): SpriteCache {
-  const shine = glow && !plain;
+/** Renders every level once at `px` device pixels per logical unit (Req 9.2). */
+export function createSpriteCache(p: Palette, px: number, glow: boolean): SpriteCache {
+  const shine = glow;
   const sprites: Sprite[] = [];
   const halos: Array<Sprite | null> = [];
   for (let i = 1; i <= MAX_LEVEL; i++) {
@@ -432,12 +435,10 @@ export function createSpriteCache(p: Palette, px: number, glow: boolean, plain =
     if (ctx !== null) {
       ctx.setTransform(px, 0, 0, px, half * px, half * px);
       ctx.lineJoin = 'round';
-      const art: Art = { ctx, r, p, glow: shine, px };
-      if (plain) plainDisc(art, level);
-      else DRAW[level](art);
+      DRAW[level]({ ctx, r, p, glow: shine, px });
     }
     sprites.push({ canvas, half });
     halos.push(shine && level >= 5 ? haloSprite(p, px, level) : null);
   }
-  return { get: (level) => sprites[level - 1], halo: (level) => halos[level - 1], px, glow: shine, plain };
+  return { get: (level) => sprites[level - 1], halo: (level) => halos[level - 1], px, glow: shine };
 }

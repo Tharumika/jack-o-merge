@@ -13,4 +13,5 @@
   --pumpkin:     #FF8A1F; /* pumpkins, jack-o'-lanterns, score highlights, CTA fill, doom line at rest */
   --ecto:        #7CF5D0; /* ghosts, wisps, success, unlocked tiers, new best */
   --danger:      #FF6B8A; /* doom line in danger, countdown, game over, warnings */
+  --daylight:    #FFF7EC; /* Light mode only: the warm white page while the pumpkins sleep */
 }

@@ -27,7 +27,7 @@ Paths are relative to the repo root.
 
 - `.kiro/steering/design-system.md`: color tokens, measured contrast ratios, typography, spacing and shape, motion, accessibility, item look. Cite its section name in every finding (Color tokens, Typography, Spacing and shape, Motion, Accessibility, Item look).
 - `src/styles/tokens.css`: the only file where color literals are allowed, and the hex values you use for contrast math.
-- `.kiro/steering/product.md`: Plain mode, keyboard and touch play, and the flashing limit (sections Rules and Non-negotiables).
+- `.kiro/steering/product.md`: Light mode, keyboard and touch play, and the flashing limit (sections Rules and Non-negotiables).
 - `src/render/palette.ts`: read it when reviewing canvas code, to confirm how `readPalette()`, `mix()`, and `css()` are used.
 
 If tokens.css and design-system.md disagree on a token value, report the mismatch and use tokens.css for the math.
@@ -96,7 +96,7 @@ Text on filled controls: `--text` on `--primary-lo` 6.25 (pass); `--text` on `--
 
 - Flashing [blocking]: nothing may flash more than 3 times per second, which means no strong brightness, opacity, or color alternation with a period under 333 ms. Check CSS animation durations and iteration counts, `setInterval` or `requestAnimationFrame` toggles, and flicker math. `Math.sin(t * k)` has a frequency of k / (2π) Hz when t is in seconds, or k * 1000 / (2π) Hz when t is in milliseconds. Fast but subtle variation (a small candle flicker) is not a flash; note it without flagging. If you cannot tell the amplitude, list it as not verifiable.
 - prefers-reduced-motion [blocking]: there must be a reduced-motion path, either `@media (prefers-reduced-motion: reduce)` in CSS or `matchMedia('(prefers-reduced-motion: reduce)')` in TypeScript. It must remove fog drift and screen shake and turn the merge pop into a fade of 150 ms or less. Flag animations, transitions, or shake code with no reduced-motion path, and reduced-motion fades longer than 150 ms.
-- Plain mode [blocking]: in addition to the reduced-motion changes, Plain mode removes glow (glow `box-shadow`, `text-shadow`, canvas `shadowBlur`), particles, and audio. It must not change gameplay: physics, spawn odds, scoring, timing, or the 2-second doom-line timer. Flag glow, particle, or audio code with no Plain-mode check, and Plain-mode branches that change gameplay values.
+- Light mode [blocking]: it may only pause and resume the Run; it must not change gameplay (physics, spawn odds, scoring, timing, or the 2-second doom-line timer). Text on `--daylight` must use the Light mode pairs in design-system.md (never `--glow` or `--pumpkin` as text there, and a `--primary-lo` focus ring). Flag Light-mode branches that change gameplay values.
 
 ### 5. Accessibility (Accessibility) [blocking]
 
@@ -113,7 +113,7 @@ Text on filled controls: `--text` on `--primary-lo` 6.25 (pass); `--text` on `--
 
 ## Severity
 
-- Blocking: contrast (check 2), accessibility (check 5), flashing, and missing or wrong reduced-motion or Plain-mode handling (check 4).
+- Blocking: contrast (check 2), accessibility (check 5), flashing, and missing or wrong reduced-motion or Light-mode handling (check 4).
 - Style: tokens (check 1), typography (check 3), shape and spacing (check 6).
 
 ## Output format

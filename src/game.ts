@@ -1,5 +1,6 @@
 // Orchestrator: state machine, fixed-step loop, dropper, merges, and game over.
-// Reads no settings, so gameplay is identical in Plain mode and with reduced motion (Req 7.5).
+// Reads no settings, so gameplay is identical in either theme and with reduced motion (Req 7.5).
+// Light mode only pauses the Run (setPaused); it never changes a rule.
 import { radiusFor, type Level } from './engine/items';
 import { ContactTracker, planMerges, type MergeResult } from './engine/merge';
 import { createRng, rollSpawnLevel, type Rng } from './engine/rng';
@@ -40,6 +41,8 @@ export interface GameView {
   readonly score: number;
   readonly best: number;
   readonly gameTime: number;
+  /** True while the Run is frozen (the pumpkins sleep in Light mode). */
+  readonly paused: boolean;
 }
 
 export interface GameEvents {
@@ -75,6 +78,11 @@ export interface Game {
   /** Pointer target in logical x, or null to stop following. */
   setDropperTarget(x: number | null): void;
   setKeyDirection(dir: -1 | 0 | 1): void;
+  /**
+   * Freezes or resumes the Run. While paused nothing advances: no physics steps, no dropper
+   * movement, no doom timer, no drops. Positions, velocities, and the score stay as they were.
+   */
+  setPaused(paused: boolean): void;
   view(): GameView;
 }
 
@@ -82,6 +90,7 @@ export function createGame(opts: GameOptions): Game {
   const { physics, events = {} } = opts;
 
   let state: GameState = 'title';
+  let paused = false;
   let gameTime = 0;
   let accumulator = 0;
   let lastFrame: number | null = null;
@@ -191,6 +200,8 @@ export function createGame(opts: GameOptions): Game {
         accumulator = 0;
         return;
       }
+      // The frame clock keeps running while paused, so resuming never replays the pause.
+      if (paused) return;
       accumulator += dt;
       while (accumulator >= STEP_MS && state === 'playing') {
         tick();
@@ -199,7 +210,7 @@ export function createGame(opts: GameOptions): Game {
     },
 
     requestDrop() {
-      if (state !== 'playing' || gameTime - lastDropAt < DROP_COOLDOWN_MS) return false;
+      if (state !== 'playing' || paused || gameTime - lastDropAt < DROP_COOLDOWN_MS) return false;
       const level = current;
       const x = clampX(dropperX, radiusFor(level));
       physics.addItem(level, x, JAR.dropY);
@@ -220,6 +231,10 @@ export function createGame(opts: GameOptions): Game {
       keyDir = dir;
     },
 
+    setPaused(p) {
+      paused = p;
+    },
+
     view() {
       return {
         state,
@@ -233,6 +248,7 @@ export function createGame(opts: GameOptions): Game {
         score: score.score,
         best: score.best,
         gameTime,
+        paused,
       };
     },
   };

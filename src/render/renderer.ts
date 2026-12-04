@@ -11,11 +11,7 @@ import { css, mix, type Palette, type Rgb } from './palette';
 import { createBats, paintScene } from './scene';
 
 export interface RenderMode {
-  /** Glow and halos (off in Plain mode, Req 7.2). */
-  readonly glow: boolean;
-  /** Numbered discs instead of item art (Plain mode). */
-  readonly plain: boolean;
-  /** Bats, candle flicker, and marching danger dashes (off in Plain mode and reduced motion). */
+  /** Bats, candle flicker, marching danger dashes, and the wake-up glow (off for reduced motion). */
   readonly decor: boolean;
 }
 
@@ -25,8 +21,9 @@ export interface Renderer {
   draw(view: GameView, nowMs: number): void;
   /** Viewport clientX -> logical x. */
   toLogicalX(clientX: number): number;
-  /** Rebuilds the sprite cache and the background when the mode changes. */
   setMode(mode: RenderMode): void;
+  /** The pumpkins wake up: each one glows from within once, like a candle catching. */
+  lightUp(nowMs: number): void;
   /** Current sprites, shared with the HUD preview and the merge guide. */
   sprites(): SpriteCache;
 }
@@ -39,6 +36,9 @@ const SPIDER = new Path2D(GAME_ICONS['hanging-spider'].d);
 const SPIDER_SCALE = 32 / 512;
 /** Outline of Lucide's skull (24 x 24 grid), for the doom-line badge. */
 const SKULL = new Path2D(LUCIDE.skull[1][1].d);
+/** The wake-up glow: it swells for WAKE_RISE_MS, then fades out by WAKE_MS. */
+const WAKE_MS = 1500;
+const WAKE_RISE_MS = 350;
 
 /**
  * @param fitTo element whose width (and space below its top edge) the canvas fits into.
@@ -53,8 +53,9 @@ export function createRenderer(
   if (ctx === null) throw new Error('Canvas 2D is not available');
   const p = palette;
   let px = 1; // device pixels per logical unit
-  let mode: RenderMode = { glow: true, plain: false, decor: true };
-  let sprites = createSpriteCache(p, px, mode.glow, mode.plain);
+  let mode: RenderMode = { decor: true };
+  let sprites = createSpriteCache(p, px, true);
+  let wokeAt = -Infinity;
   const background = document.createElement('canvas');
   const bats = createBats(p);
 
@@ -64,7 +65,7 @@ export function createRenderer(
     const b = background.getContext('2d');
     if (b === null) return;
     b.setTransform(px, 0, 0, px, 0, 0);
-    paintScene(b, p, mode.glow, px);
+    paintScene(b, p, true, px);
   };
 
   const resize = (): void => {
@@ -80,7 +81,7 @@ export function createRenderer(
     canvas.width = Math.round(cssW * dpr);
     canvas.height = Math.round(cssH * dpr);
     px = canvas.width / JAR.width;
-    sprites = createSpriteCache(p, px, mode.glow, mode.plain);
+    sprites = createSpriteCache(p, px, true);
     paintBackground();
   };
 
@@ -90,8 +91,7 @@ export function createRenderer(
     ctx.save();
     ctx.globalAlpha = alpha;
     ctx.translate(x, y);
-    // Numbered discs stay upright so the numbers stay readable; physics still rolls them.
-    if (angle !== 0 && !sprites.plain) ctx.rotate(angle);
+    if (angle !== 0) ctx.rotate(angle);
     ctx.drawImage(s.canvas, -h, -h, h * 2, h * 2);
     ctx.restore();
   };
@@ -113,10 +113,8 @@ export function createRenderer(
     if (d > 0 && mode.decor) ctx.lineDashOffset = -(nowMs / 1000) * 24;
     ctx.lineWidth = 2.5 + 2 * d;
     ctx.strokeStyle = css(color, d > 0 ? 0.7 + 0.3 * pulse : view.warning ? 0.8 : 0.6);
-    if (mode.glow) {
-      ctx.shadowColor = css(color, 0.6);
-      ctx.shadowBlur = (4 + 12 * d) * px;
-    }
+    ctx.shadowColor = css(color, 0.6);
+    ctx.shadowBlur = (4 + 12 * d) * px;
     ctx.beginPath();
     ctx.moveTo(JAR.left + 30, JAR.doomY);
     ctx.lineTo(JAR.right - 4, JAR.doomY);
@@ -138,10 +136,8 @@ export function createRenderer(
       const grow = mode.decor ? 1 + 0.06 * pulseAt(nowMs) : 1;
       ctx.translate(x, y);
       ctx.scale(grow, grow);
-      if (mode.glow) {
-        ctx.shadowColor = css(p.danger, 0.7);
-        ctx.shadowBlur = 14 * px;
-      }
+      ctx.shadowColor = css(p.danger, 0.7);
+      ctx.shadowBlur = 14 * px;
       ctx.fillStyle = css(p.danger);
       ctx.beginPath();
       ctx.roundRect(-14, -14, w, 28, 14);
@@ -287,6 +283,32 @@ export function createRenderer(
     ctx.globalAlpha = 1;
   };
 
+  /**
+   * Warm candlelight inside every item, and the waiting one, for a moment after waking. One
+   * swell and a slow fade, so it reads as a glow catching, never as a flash.
+   */
+  const drawWakeGlow = (view: GameView, nowMs: number): void => {
+    const t = nowMs - wokeAt;
+    if (!mode.decor || t < 0 || t > WAKE_MS) return;
+    const k = t < WAKE_RISE_MS ? 1 - (1 - t / WAKE_RISE_MS) ** 2 : (1 - (t - WAKE_RISE_MS) / (WAKE_MS - WAKE_RISE_MS)) ** 2;
+    const flame = mix(p.pumpkin, p.text, 0.35);
+    const glowAt = (x: number, y: number, r: number): void => {
+      const g = ctx.createRadialGradient(x, y + r * 0.15, 0, x, y, r * 2);
+      g.addColorStop(0, css(flame, 0.8 * k));
+      g.addColorStop(0.4, css(p.pumpkin, 0.45 * k));
+      g.addColorStop(1, css(p.pumpkin, 0));
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(x, y, r * 2, 0, Math.PI * 2);
+      ctx.fill();
+    };
+    ctx.save();
+    ctx.globalCompositeOperation = 'screen';
+    for (const it of view.items) glowAt(it.x, it.y, it.radius);
+    if (view.state === 'playing') glowAt(view.dropperX, JAR.dropY, radiusFor(view.current));
+    ctx.restore();
+  };
+
   const draw = (view: GameView, nowMs: number): void => {
     const shake = effects.shakeOffset(nowMs);
     ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -310,6 +332,7 @@ export function createRenderer(
     drawCulprits(view, nowMs);
     effects.drawOver(ctx, nowMs, drawItem);
     if (view.state === 'playing') drawDropper(view);
+    drawWakeGlow(view, nowMs);
     drawDoomBadge(view, nowMs);
     ctx.setTransform(px, 0, 0, px, 0, 0);
     drawVignette(view, nowMs);
@@ -321,13 +344,13 @@ export function createRenderer(
   };
 
   const setMode = (m: RenderMode): void => {
-    const rebuild = m.glow !== mode.glow || m.plain !== mode.plain;
     mode = m;
-    if (!rebuild) return;
-    sprites = createSpriteCache(p, px, mode.glow, mode.plain);
-    paintBackground();
+  };
+
+  const lightUp = (nowMs: number): void => {
+    wokeAt = nowMs;
   };
 
   resize();
-  return { resize, draw, toLogicalX, setMode, sprites: () => sprites };
+  return { resize, draw, toLogicalX, setMode, lightUp, sprites: () => sprites };
 }

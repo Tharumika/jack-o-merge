@@ -8,8 +8,13 @@ import { bell, impulse, noise, tone, whiteNoise, type Graph } from './voices';
 export interface Synth {
   /** Creates or resumes the AudioContext. Call only from a user-gesture handler (Req 7.7). */
   unlock(): void;
-  /** Off in Plain mode or when muted (Req 7.2, 7.3). */
+  /** The player's Sound preference (Req 7.3). */
   setEnabled(on: boolean): void;
+  /**
+   * Light mode: the pumpkins sleep, so gameplay sounds and the night ambience go quiet.
+   * Button ticks still play, and the Sound preference is not changed.
+   */
+  setAsleep(asleep: boolean): void;
   /** Pauses everything while the tab is hidden. */
   setHidden(hidden: boolean): void;
   /** A Run starts. */
@@ -23,8 +28,11 @@ export interface Synth {
   /** First time this Run that a tier of 5 or more appears. */
   milestone(level: Level): void;
   newBest(): void;
-  /** 0 when safe, else 0..1 doom progress. Call once per frame; drives the heartbeat. */
-  danger(progress: number): void;
+  /**
+   * Drives danger audio once per frame. `reachedLine` adds a one-shot warning as soon as an item
+   * reaches the doom line; positive progress drives the heartbeat.
+   */
+  danger(progress: number, reachedLine?: boolean): void;
   gameOver(): void;
   /** Soft tick for buttons and toggles. */
   click(): void;
@@ -44,11 +52,22 @@ export function createSynth(): Synth {
   let ambience: GainNode | null = null;
   let enabled = true;
   let hidden = false;
+  let asleep = false;
   let nextBeat = 0;
   let ambientTimer: number | undefined;
 
   /** The graph, when sound may play right now. */
   const live = (): Graph | null => (enabled && !hidden && graph !== null && graph.ctx.state === 'running' ? graph : null);
+  /** The graph, when a gameplay sound may play: never while the pumpkins sleep. */
+  const awake = (): Graph | null => (asleep ? null : live());
+
+  /** The night ambience fades out while the pumpkins sleep and back in when they wake. */
+  const setAmbience = (): void => {
+    if (ctx === null || ambience === null) return;
+    const t = ctx.currentTime;
+    ambience.gain.cancelScheduledValues(t);
+    ambience.gain.setTargetAtTime(asleep ? 0 : 1, t, asleep ? 0.15 : 0.4);
+  };
 
   const build = (c: AudioContext): void => {
     const comp = c.createDynamicsCompressor();
@@ -94,7 +113,7 @@ export function createSynth(): Synth {
     if (master === null || reverb === null) return;
     ambience = c.createGain();
     ambience.gain.setValueAtTime(0.0001, c.currentTime);
-    ambience.gain.exponentialRampToValueAtTime(1, c.currentTime + 3);
+    if (!asleep) ambience.gain.exponentialRampToValueAtTime(1, c.currentTime + 3);
     ambience.connect(master);
 
     const lfo = (rate: number, depth: number, target: AudioParam): void => {
@@ -147,7 +166,7 @@ export function createSynth(): Synth {
   const scheduleAmbientEvent = (): void => {
     window.clearTimeout(ambientTimer);
     ambientTimer = window.setTimeout(() => {
-      const g = live();
+      const g = awake();
       if (g !== null && ambience !== null) {
         const t = g.ctx.currentTime + 0.05;
         const kind = Math.floor(Math.random() * 3);
@@ -208,8 +227,15 @@ export function createSynth(): Synth {
       setMasterGain();
     },
 
+    setAsleep(a) {
+      if (a === asleep) return;
+      asleep = a;
+      nextBeat = 0;
+      setAmbience();
+    },
+
     start() {
-      const g = live();
+      const g = awake();
       if (g === null) return;
       const t = g.ctx.currentTime + 0.02;
       const r = g.route(0, 0.6, t + 3);
@@ -219,7 +245,7 @@ export function createSynth(): Synth {
     },
 
     drop(level, x) {
-      const g = live();
+      const g = awake();
       if (g === null) return;
       const t = g.ctx.currentTime + 0.005;
       const r = g.route(pan(x), 0.12, t + 0.5);
@@ -230,7 +256,7 @@ export function createSynth(): Synth {
     },
 
     merge(level, x, chain) {
-      const g = live();
+      const g = awake();
       if (g === null) return;
       const t = g.ctx.currentTime + 0.005;
       const f = ARP[Math.min(level - 2 + Math.min(chain, 3), ARP.length - 1)];
@@ -266,7 +292,7 @@ export function createSynth(): Synth {
     },
 
     vanish(x) {
-      const g = live();
+      const g = awake();
       if (g === null) return;
       const t = g.ctx.currentTime + 0.01;
       const r = g.route(pan(x), 0.7, t + 6);
@@ -276,7 +302,7 @@ export function createSynth(): Synth {
     },
 
     milestone(level) {
-      const g = live();
+      const g = awake();
       if (g === null) return;
       const t = g.ctx.currentTime + 0.2;
       const r = g.route(0, 0.6, t + 3);
@@ -285,20 +311,32 @@ export function createSynth(): Synth {
     },
 
     newBest() {
-      const g = live();
+      const g = awake();
       if (g === null) return;
       const t = g.ctx.currentTime + 0.05;
       const r = g.route(0.2, 0.5, t + 3);
       [880, 1108.73, 1318.51, 1760].forEach((f, i) => bell(g, r.input, f, t + i * 0.06, 1, 0.04, 3.5, 0.8));
     },
 
-    danger(progress) {
-      const g = live();
-      if (g === null || progress <= 0) {
+    danger(progress, reachedLine = false) {
+      const g = awake();
+      if (g === null) {
         nextBeat = 0;
         return;
       }
       const now = g.ctx.currentTime;
+      if (reachedLine) {
+        // A descending warning toll sounds once as an item reaches the line.
+        const t = now + 0.02;
+        const r = g.route(0, 0.38, t + 1.4);
+        bell(g, r.input, 329.63, t, 0.75, 0.1, 1.41, 2.4);
+        bell(g, r.input, 220, t + 0.16, 0.95, 0.09, 1.41, 2.8);
+        noise(g, r.input, { t, dur: 0.3, peak: 0.035, from: 1800, to: 450, q: 2 });
+      }
+      if (progress <= 0) {
+        nextBeat = 0;
+        return;
+      }
       if (nextBeat === 0) nextBeat = now + 0.05;
       if (now < nextBeat - 0.1) return;
       // A heartbeat that quickens as the doom timer runs out: 0.9 s down to 0.33 s apart.
@@ -310,7 +348,7 @@ export function createSynth(): Synth {
     },
 
     gameOver() {
-      const g = live();
+      const g = awake();
       if (g === null) return;
       nextBeat = 0;
       const t = g.ctx.currentTime + 0.05;

@@ -33,11 +33,11 @@ The whole game can be played with only the keyboard or only touch.
 
 ## Settings
 
-- **Plain mode** draws the items as numbered discs and removes glow, particles, screen shake, fog, bats, decorative motion, and sound. Gameplay is identical: the rules code never reads settings.
+- **Light mode** puts the pumpkins to sleep. The game pauses exactly where it is and the page fades to warm white with a sleeping pumpkin. **Wake them up 🌙** (or Esc) fades back to the night, the pumpkins glow, and play continues from the same spot, score, and countdown. The game always opens in Dark mode.
 - **Sound** turns audio on or off. Audio also pauses while the tab is hidden.
 - If your system asks for **reduced motion**, the game drops shake, fog drift, bats, rings, and floating motion; new items fade in instead of popping, and interface animations become short fades.
 
-Settings and your best score are saved in `localStorage` on your device. Nothing else is stored, nothing is sent anywhere, and the game makes no network requests after it loads.
+The Sound setting and your best score are saved in `localStorage` on your device. Nothing else is stored, nothing is sent anywhere, and the game makes no network requests after it loads.
 
 ## Run it
 
@@ -83,6 +83,7 @@ The full development journal, including what Kiro got wrong and how it was fixed
 
 ## Credits
 
+- [halloween.js](https://github.com/rogulia/halloween.js) by Iurii Rogulia, MIT License. RIP tombstones and corner-web effects adapted for the game backdrop.
 - [Matter.js](https://github.com/liabru/matter-js) by Liam Brummitt, MIT License.
 - [Inter](https://rsms.me/inter/) by The Inter Project Authors, SIL Open Font License 1.1, via Fontsource.
 - [Pirata One](https://fonts.google.com/specimen/Pirata+One) by Rodrigo Fuenzalida and Nicolas Massi, SIL Open Font License 1.1, via Fontsource.

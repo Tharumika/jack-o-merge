@@ -8,8 +8,62 @@
     <title>Jack-o-Merge</title>
     <!-- Empty icon so the browser does not request /favicon.ico; main.ts draws the real one. -->
     <link rel="icon" href="data:," />
+    <!-- Linked here, not imported from main.ts, so the page is styled from its first paint. -->
+    <link rel="stylesheet" href="/src/styles/tokens.css" />
+    <link rel="stylesheet" href="/src/styles/base.css" />
+    <link rel="stylesheet" href="/src/styles/boot.css" />
+    <noscript><style>.boot { display: none; }</style></noscript>
   </head>
   <body>
+    <!-- Loading skeleton: a dark preview of the layout until the game has drawn its first frame. -->
+    <div id="boot" class="boot" role="status">
+      <span class="visually-hidden">Loading Jack-o-Merge…</span>
+      <div class="boot-shell" aria-hidden="true">
+        <div class="boot-topbar">
+          <div class="boot-brand">
+            <span class="bone bone-circle boot-mark"></span>
+            <span class="boot-brand-text"><span class="bone boot-title"></span><span class="bone boot-tag"></span></span>
+          </div>
+          <div class="boot-toggles"><span class="bone boot-toggle"></span><span class="bone boot-toggle"></span></div>
+        </div>
+        <div class="boot-layout">
+          <div class="boot-panel boot-hud">
+            <span class="boot-stat"><span class="bone boot-label"></span><span class="bone bone-warm boot-score"></span></span>
+            <span class="boot-stat"><span class="bone boot-label"></span><span class="bone boot-best"></span></span>
+            <span class="boot-stat">
+              <span class="bone boot-label"></span>
+              <span class="boot-next"><span class="bone boot-preview"></span><span class="bone boot-line"></span></span>
+            </span>
+            <span class="boot-hints"><span class="bone"></span><span class="bone"></span><span class="bone"></span></span>
+          </div>
+          <div class="boot-stage">
+            <div class="boot-board">
+              <div class="boot-card">
+                <span class="bone bone-circle bone-warm boot-lantern"></span>
+                <span class="bone boot-heading"></span>
+                <span class="bone bone-warm boot-tagline"></span>
+                <span class="boot-howto"><span class="bone"></span><span class="bone"></span><span class="bone"></span><span class="bone"></span></span>
+                <span class="bone bone-warm boot-cta"></span>
+              </div>
+            </div>
+          </div>
+          <div class="boot-panel boot-guide">
+            <span class="bone boot-label"></span>
+            <span class="boot-row"><span class="bone bone-circle"></span><span class="boot-row-text"><span class="bone"></span><span class="bone"></span></span></span>
+            <span class="boot-row"><span class="bone bone-circle"></span><span class="boot-row-text"><span class="bone"></span><span class="bone"></span></span></span>
+            <span class="boot-row"><span class="bone bone-circle"></span><span class="boot-row-text"><span class="bone"></span><span class="bone"></span></span></span>
+            <span class="boot-row"><span class="bone bone-circle"></span><span class="boot-row-text"><span class="bone"></span><span class="bone"></span></span></span>
+            <span class="boot-row"><span class="bone bone-circle"></span><span class="boot-row-text"><span class="bone"></span><span class="bone"></span></span></span>
+            <span class="boot-row"><span class="bone bone-circle"></span><span class="boot-row-text"><span class="bone"></span><span class="bone"></span></span></span>
+            <span class="boot-row"><span class="bone bone-circle"></span><span class="boot-row-text"><span class="bone"></span><span class="bone"></span></span></span>
+            <span class="boot-row"><span class="bone bone-circle"></span><span class="boot-row-text"><span class="bone"></span><span class="bone"></span></span></span>
+            <span class="boot-foot"><span class="bone"></span></span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <noscript><p class="fatal">Jack-o-Merge needs JavaScript to run.</p></noscript>
+
     <!-- Night sky, drifting fog, and a graveyard skyline behind the whole page. Decorative. -->
     <div class="backdrop" aria-hidden="true">
       <div class="backdrop-stars"></div>
@@ -42,7 +96,8 @@
       </svg>
     </div>
 
-    <main id="app" class="app">
+    <!-- Inert until main.ts reveals it, so nothing under the skeleton can take focus or input. -->
+    <main id="app" class="app" inert>
       <header class="topbar">
         <div class="brand">
           <span class="brand-mark"><i data-icon="ghost"></i></span>
@@ -140,6 +195,23 @@
         <button id="restart-button" class="button button-cta" type="button">
           <i data-icon="rotate-ccw"></i><span>Play again</span>
         </button>
+      </dialog>
+
+      <!-- Light mode: the whole page fades to warm white while the pumpkins sleep. -->
+      <dialog id="sleep" class="sleep" aria-labelledby="sleep-title" aria-describedby="sleep-text">
+        <div class="sleep-card">
+          <div class="sleep-art" aria-hidden="true">
+            <canvas id="sleep-pumpkin" class="sleep-pumpkin"></canvas>
+            <span class="zzz zzz-1">z</span>
+            <span class="zzz zzz-2">z</span>
+            <span class="zzz zzz-3">Z</span>
+          </div>
+          <h2 id="sleep-title" class="sleep-title">Shh… the pumpkins are sleeping.</h2>
+          <p id="sleep-text" class="sleep-text">They only wake up after dark.</p>
+          <button id="wake-button" class="button button-wake" type="button" autofocus>
+            <span>Wake them up</span><span aria-hidden="true">🌙</span>
+          </button>
+        </div>
       </dialog>
 
       <div id="announcer" class="visually-hidden" aria-live="polite"></div>

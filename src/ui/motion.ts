@@ -1,5 +1,5 @@
 // UI motion with the Web Animations API: entrances, pops, and counting numbers.
-// "Calm" (Plain mode or reduced motion) turns every movement into a fade of at most 150 ms,
+// "Calm" (reduced motion) turns every movement into a fade of at most 150 ms,
 // or skips it (Req 7.2, 7.4).
 
 let calm = false;
