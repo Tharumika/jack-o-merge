@@ -15,6 +15,7 @@ import { createSpriteCache } from './render/itemArt';
 import { readPalette, type Palette } from './render/palette';
 import { createEffects } from './render/particles';
 import { createRenderer, type Renderer } from './render/renderer';
+import { createMusic } from './audio/music';
 import { createSynth } from './audio/synth';
 import { createSettings, type SettingsControls } from './ui/settings';
 import { SLEEP_FADE_MS, createSleepScreen } from './ui/sleepScreen';
@@ -74,6 +75,7 @@ function boot(): void {
   createHalloweenBackdrop();
   const effects = createEffects(palette);
   const synth = createSynth();
+  const music = createMusic();
   let renderer: Renderer;
   try {
     renderer = createRenderer(canvas, palette, stage, effects);
@@ -104,6 +106,7 @@ function boot(): void {
         r.setMode({ decor: !calm });
         effects.setMode({ particles: true, shake: !calm, fog: !calm, gentle: calm, glow: true });
         synth.setEnabled(!s.muted);
+        music.setEnabled(!s.muted);
         setCalm(calm);
       },
       (light) => (light ? sleep() : wake()),
@@ -111,7 +114,10 @@ function boot(): void {
   }
 
   // The audio context may only start inside a user gesture (Req 7.7).
-  const unlockAudio = (): void => synth.unlock();
+  const unlockAudio = (): void => {
+    synth.unlock();
+    music.unlock();
+  };
   window.addEventListener('pointerdown', unlockAudio, { capture: true });
   window.addEventListener('keydown', unlockAudio, { capture: true });
   // A soft tick for every button press (the synth stays silent when sound is off).
@@ -199,6 +205,7 @@ function boot(): void {
         } else if (state === 'over') {
           saveBest(storage, v.best);
           synth.gameOver();
+          music.duck(4500); // the three bell tolls take about 4 s
           dialog.show(v.score, v.best, v.score > bestAtRunStart, guide.top());
         }
       },
@@ -221,6 +228,7 @@ function boot(): void {
     game.setPaused(true);
     input.release(); // a held key or a finger on the jar must not drop once they wake
     synth.setAsleep(true);
+    music.setAsleep(true);
     settings?.setLight(true);
     sleepScreen.show();
   }
@@ -233,6 +241,7 @@ function boot(): void {
     sleepScreen.hide(() => {
       asleep = false;
       synth.setAsleep(false);
+      music.setAsleep(false);
       game.setPaused(false);
       const state = game.view().state;
       if (state === 'playing') {
@@ -260,6 +269,7 @@ function boot(): void {
   document.addEventListener('visibilitychange', () => {
     const isHidden = document.visibilityState === 'hidden';
     synth.setHidden(isHidden);
+    music.setHidden(isHidden);
     if (isHidden) persist();
   });
 
