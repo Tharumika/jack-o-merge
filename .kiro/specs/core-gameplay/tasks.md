@@ -71,12 +71,12 @@ Tasks marked `*` are optional. Property tests for `src/engine/` are required. Fi
 - [x] 7. Checkpoint: playable with placeholder circles
   - Play a full run in the browser with mouse and keyboard. Commit `feat: physics jar and dropper`.
 
-- [ ] 8. Procedural item art
+- [x] 8. Procedural item art
   - [x] 8.1 Create `src/render/palette.ts`: read tokens from CSS variables once; `mix()` for derived colors; no hex literals
     - _Requirements: 10.3_
-  - [ ] 8.2 Create `src/render/itemArt.ts`: one draw function per level with distinct shapes; `createSpriteCache` per DPR
+  - [x] 8.2 Create `src/render/itemArt.ts`: one draw function per level with distinct shapes; `createSpriteCache` per DPR
     - _Requirements: 8.7, 9.2, 10.3_
-  - [ ] 8.3 Switch the renderer to rotated sprites; doom line warning pulse at 1 Hz
+  - [x] 8.3 Switch the renderer to rotated sprites; doom line warning pulse at 1 Hz
     - _Requirements: 6.4, 7.6, 9.2_
   - Commit `feat: procedural item art`.
 
