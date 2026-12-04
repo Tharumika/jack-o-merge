@@ -265,7 +265,7 @@ Stored settings are parsed with `JSON.parse` inside `try`, and each field is acc
 **Validates: Requirements 4.4, 4.6**
 
 ### Property 4: Contact timing
-*For any* sequence of `begin`, `end`, and `ready` calls with non-decreasing times, a pair SHALL be reported by `ready(now)` if and only if its latest `begin` has no later `end` and `now − beganAt ≥ 100`.
+*For any* sequence of `begin`, `end`, `forget`, and `ready` calls with non-decreasing times, a pair SHALL be reported by `ready(now)` if and only if it is currently in contact (a `begin` with no later `end` or `forget` of either id) and `now − beganAt ≥ 100`, where `beganAt` is the time of the first `begin` of the current contact. Repeated `begin` calls during one contact do not restart its timer.
 **Validates: Requirements 4.1, 4.5**
 
 ### Property 5: Score never decreases

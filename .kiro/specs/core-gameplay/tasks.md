@@ -15,11 +15,11 @@ Tasks marked `*` are optional. Property tests for `src/engine/` are required. Fi
     - **Property 10: Seed parsing**
     - **Validates: Requirements 3.1, 3.3, 3.4**
 
-- [ ] 2. Engine: merge rules and contact timing
-  - [ ] 2.1 Implement `src/engine/merge.ts`
+- [x] 2. Engine: merge rules and contact timing
+  - [x] 2.1 Implement `src/engine/merge.ts`
     - `mergePoints`, `mergePair`, `ContactTracker` (`begin`, `end`, `forget`, `ready`), `planMerges`
     - _Requirements: 4.1, 4.2, 4.3, 4.4, 4.5, 4.6, 4.7_
-  - [ ] 2.2 Write property tests for merging
+  - [x] 2.2 Write property tests for merging
     - **Property 1: A merge yields exactly one next-level item at the midpoint**
     - **Property 2: Level 8 never becomes level 9**
     - **Property 3: Planned merges are valid and disjoint**
