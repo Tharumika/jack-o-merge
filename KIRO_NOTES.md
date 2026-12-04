@@ -36,8 +36,19 @@ Notes kept while building, for the Kiroween 2026 write-up. One or two lines per 
 - The first real-physics test asserted items never cross a wall face at all. It failed: Matter.js resolves contacts softly, and a heavy pile pressed one item 2.4 units into the right wall. The walls are 60 units thick, so nothing escapes; the test now bounds the overlap below the 6-unit drawn wall stroke instead.
 - The first headless check found the page was 16 px taller than the window (a vertical scrollbar), because the canvas fit ignored `#app` padding. Fixed in `render/renderer.ts`.
 
+- The first stress test (`?stress=60` dropping 60 items at once) measured the wrong thing: merges collapsed 90 dropped items to about 25 within seconds. Changed it to keep topping the jar up to the target. A later 5-second measurement also overlapped a game over (physics stops), so the final measurement starts as soon as the jar holds 58 or more items and lasts 2.5 s.
+- The how-to list on the start screen used a CSS grid, but the `<kbd>` keys became separate grid cells and broke the layout at 320 px. Caught on a headless 320x568 screenshot; fixed by wrapping each description.
+- Sound stayed shown as "On" while Plain mode silenced it. Now Sound shows Off and is disabled while Plain mode is on.
+
 ## Verification without a mouse
 - Kiro drove headless Chrome through the Chrome DevTools Protocol (a ~100-line Node script, no extra packages): Enter to start, held arrow keys, Space to drop, 70 to 220 drops per run, screenshots, console errors, and every network request. Results: merges score, no exceptions, only same-origin asset requests, no horizontal scroll at 1280 px.
+- The same script later checked: phone touch play at 390x844 (tap Start, tap to drop); game over with `?stress=200` (dialog opens, Restart is focused after its 700 ms guard, Esc does not close it, Enter restarts, the live region says "Game over. Score 1362. New best!", the best score is saved); Plain mode persisting across a reload; play under emulated `prefers-reduced-motion`; a viewport sweep (320x568 to 1920x1080: no scrolling, smallest button 44 px); and tab order with a 3 px focus ring.
+- Contrast: a small Node script computed WCAG ratios for the 14 text/background token pairs the CSS actually uses. Lowest is `--text` on `--primary-lo` (buttons) at 6.25:1; all pass AA.
+- Performance (Req 9.1): with 58 to 60 items in the jar and the Run still live, three 2.5 s windows each gave 151 frames (60 fps), p95 16.7 ms, worst frame 16.8 ms. Measured in headless Chrome with GPU disabled on an Intel Core i3-1115G4 laptop, so real browsers with GPU compositing should do at least as well.
+- Balance observation: random headless play survived 220 drops without a game over, and reached a Harvest Moon in about 70 drops. The game may be too forgiving; worth tuning (spawn weights or jar width) after human playtesting.
+
+## Not done yet (needs the repo opened as the Kiro workspace)
+- Hooks (guide C7), Playwright MCP (C8), and the `violet-void-reviewer` custom agent (C10). Kiro writes these under the workspace root's `.kiro/`, and this session's workspace root was the parent folder, so they would have landed outside the repo.
 
 ## Credits
 - _To fill in: rough credits spent and on what._

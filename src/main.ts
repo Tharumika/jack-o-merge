@@ -5,6 +5,7 @@ import '@fontsource/pirata-one/400.css';
 import './styles/tokens.css';
 import './styles/base.css';
 
+import { radiusFor } from './engine/items';
 import { createRng, parseSeed, randomSeed, rollSpawnLevel } from './engine/rng';
 import { loadBest, saveBest, type KeyValueStore } from './engine/score';
 import { createGame } from './game';
@@ -35,6 +36,20 @@ function showFatal(message: string): void {
   p.className = 'fatal';
   p.textContent = message;
   app?.replaceChildren(p);
+}
+
+/** The favicon is the Jack-o'-Lantern sprite, drawn from the tokens like everything else. */
+function setFavicon(r: Renderer): void {
+  const link = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
+  const icon = document.createElement('canvas');
+  const ctx = icon.getContext('2d');
+  if (link === null || ctx === null) return;
+  icon.width = icon.height = 64;
+  const s = r.sprites().get(5);
+  const k = 64 / (2 * radiusFor(5) * 1.04); // fill the icon with the lantern itself, not its glow
+  const half = s.half * k;
+  ctx.drawImage(s.canvas, 32 - half, 32 - half, half * 2, half * 2);
+  link.href = icon.toDataURL('image/png');
 }
 
 function boot(): void {
@@ -82,19 +97,24 @@ function boot(): void {
     effects.clear();
     game.start();
     hud.setNext(game.view().next);
-    // Dev-only stress test (Req 9.1): `?stress=60` drops 60 extra items at the start.
-    // `import.meta.env.DEV` is false in production builds, so this code is removed there.
-    if (import.meta.env.DEV) {
-      const raw = new URLSearchParams(window.location.search).get('stress');
-      const count = raw !== null && /^\d{1,3}$/.test(raw) ? Math.min(Number(raw), 200) : 0;
-      const rng = createRng(count);
-      for (let i = 0; i < count; i++) {
-        const level = rollSpawnLevel(rng);
-        const x = JAR.left + 40 + rng() * (JAR.right - JAR.left - 80);
-        physics.addItem(level, x, -380 + (i % 12) * 30);
-      }
-    }
   };
+
+  // Dev-only stress test (Req 9.1): `?stress=60` keeps topping the jar up to 60 items, since
+  // merges keep shrinking the pile. `import.meta.env.DEV` is false in production builds,
+  // so this code is removed there.
+  let stress = (_now: number): void => {};
+  if (import.meta.env.DEV) {
+    const raw = new URLSearchParams(window.location.search).get('stress');
+    const target = raw !== null && /^\d{1,3}$/.test(raw) ? Math.min(Number(raw), 200) : 0;
+    const rng = createRng(target);
+    let lastAdd = 0;
+    stress = (now) => {
+      if (target === 0 || game.view().state !== 'playing' || now - lastAdd < 60) return;
+      if (physics.count >= target) return;
+      lastAdd = now;
+      physics.addItem(rollSpawnLevel(rng), JAR.left + 40 + rng() * (JAR.right - JAR.left - 80), JAR.rimY);
+    };
+  }
   const startScreen = createStartScreen(startRun);
   const dialog = createGameOverDialog(startRun);
 
@@ -161,11 +181,18 @@ function boot(): void {
     hud.refresh();
   });
 
+  setFavicon(r);
+  if (import.meta.env.DEV) {
+    // Dev-only hook for headless checks (item count during the stress test).
+    Object.assign(window, { __jom: { count: () => physics.count } });
+  }
+
   hud.setScore(0, bestAtRunStart, false);
   hud.setNext(game.view().next);
   startScreen.show();
 
   const loop = (now: number): void => {
+    stress(now);
     game.frame(now);
     r.draw(game.view(), now);
     requestAnimationFrame(loop);

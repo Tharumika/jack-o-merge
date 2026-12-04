@@ -107,12 +107,12 @@ Tasks marked `*` are optional. Property tests for `src/engine/` are required. Fi
   - Full run with keyboard only and with touch only; focus rings on every control; 44 px targets; no horizontal scroll from 320 to 1920 px
   - _Requirements: 8.1, 8.2, 8.3, 8.4, 8.6, 8.8_
 
-- [ ] 13. Performance and polish
-  - [ ] 13.1 Add the dev-only `?stress=60` flag and measure frame time with 60 items
+- [x] 13. Performance and polish
+  - [x] 13.1 Add the dev-only `?stress=60` flag and measure frame time with 60 items
     - _Requirements: 9.1_
-  - [ ] 13.2 Confirm no runtime network requests in the browser Network panel
+  - [x] 13.2 Confirm no runtime network requests in the browser Network panel
     - _Requirements: 10.1, 10.2_
-  - [ ] 13.3 Update README: controls, Plain mode, supported browsers, credits (Matter.js MIT, Inter OFL, Pirata One OFL, fast-check MIT)
+  - [x] 13.3 Update README: controls, Plain mode, supported browsers, credits (Matter.js MIT, Inter OFL, Pirata One OFL, fast-check MIT)
 
 - [ ] 14. Final checkpoint
   - `npm test` and `npm run build` pass, the live build works on desktop and phone. Ask the user to review before submission.
