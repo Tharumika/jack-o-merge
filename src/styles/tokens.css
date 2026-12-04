@@ -10,7 +10,7 @@
   --glow:        #A78BFA; /* highlights, links, glow, small text on dark */
   --text:        #F3EEFF; /* body text */
   --muted:       #B8A9D9; /* secondary text */
-  --pumpkin:     #FF8A1F; /* pumpkins, jack-o'-lanterns, score highlights */
-  --ecto:        #7CF5D0; /* ghosts, wisps, success */
-  --danger:      #FF6B8A; /* doom line, game over, warnings */
+  --pumpkin:     #FF8A1F; /* pumpkins, jack-o'-lanterns, score highlights, CTA fill, doom line at rest */
+  --ecto:        #7CF5D0; /* ghosts, wisps, success, unlocked tiers, new best */
+  --danger:      #FF6B8A; /* doom line in danger, countdown, game over, warnings */
 }

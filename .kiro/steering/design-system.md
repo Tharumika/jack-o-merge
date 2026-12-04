@@ -15,9 +15,9 @@ Defined in `src/styles/tokens.css`. Never hardcode hex values elsewhere.
 --glow:        #A78BFA;  /* highlights, links, glow, small text on dark */
 --text:        #F3EEFF;  /* body text */
 --muted:       #B8A9D9;  /* secondary text */
---pumpkin:     #FF8A1F;  /* pumpkins, jack-o'-lanterns, score highlights */
---ecto:        #7CF5D0;  /* ghosts, wisps, success */
---danger:      #FF6B8A;  /* doom line, game over, warnings */
+--pumpkin:     #FF8A1F;  /* pumpkins, jack-o'-lanterns, score highlights, CTA fill, doom line at rest */
+--ecto:        #7CF5D0;  /* ghosts, wisps, success, unlocked tiers, new best */
+--danger:      #FF6B8A;  /* doom line in danger, countdown, game over, warnings */
 ```
 
 Contrast (WCAG): --text on --void 17.5:1; --muted on --void 9.2:1; --glow on --void 7.3:1;
@@ -30,14 +30,27 @@ Rules: never use --primary as small text on --surface or --raised (below 4.5:1);
 - Body/UI: "Inter" 400/600.
 - Minimum body size 16px. Score uses tabular numerals.
 
+Filled controls: the primary call to action (Start, Play again) is --void text on a --pumpkin fill (8.45:1). Badges: --void on --ecto (15:1). Countdown: --void on --danger (7.3:1).
+
 ## Spacing and shape
 8px grid. Radius 12px on panels, 999px on pills. Soft violet glow (box-shadow with --primary at low alpha) on interactive elements.
+Panels are "glass": --surface at about 75% over the page, a 12px backdrop blur, a hairline of --glow at about 16%.
+
+## Layout
+- Desktop (1024px and up): HUD panel | jar | merge guide. Tablet: jar, with HUD and guide stacked beside it. Phone (under 640px): HUD row, guide strip, jar.
+- The page backdrop (stars, fog, graveyard skyline) and the board scene (moon, graves, tree, cobweb, bats) stay low in contrast and at the edges, so the drop path stays the clearest thing on screen.
+
+## Icons
+- Lucide icons: 24 grid, 2px round stroke, currentColor. game-icons.net silhouettes: filled, currentColor.
+- Icons are decorative (aria-hidden). Every control that shows one also has a text label or an accessible name.
+- Build them with `icon()` or `<i data-icon="name">` from `src/icons/`; never paste SVG markup into the page.
 
 ## Motion
-- Default: gentle (fog drift, candle flicker, merge pop).
-- prefers-reduced-motion: no drift, no shake, merge pop reduced to a quick fade.
-- Plain mode: also no glow, no particles, no audio. Same gameplay.
-- Never flash more than 3 times per second.
+- Default: gentle (fog drift, candle flicker, merge pop, bats, twinkling stars, a bobbing ghost).
+- Merges: the two items flow into the merge point (150 ms), the new item grows from 55% with a small overshoot, a ring spreads, and the points rise from the spot.
+- prefers-reduced-motion: no drift, no shake, no rings, no bats; merge pop reduced to a quick fade; points appear in place; UI animations become fades of at most 150 ms.
+- Plain mode: everything reduced motion does, plus no glow, no particles, no audio, and numbered discs instead of item art. Same gameplay.
+- Never flash more than 3 times per second. Danger pulses are 1 Hz.
 
 ## Accessibility
 - Visible focus ring: 3px --glow outline with 2px offset.
@@ -48,3 +61,4 @@ Rules: never use --primary as small text on --surface or --raised (below 4.5:1);
 ## Item look (procedural SVG, one function per level)
 Seed (tiny, --pumpkin dark), Sprout (green-violet), Gourd (pale orange), Pumpkin (--pumpkin), Jack-o'-Lantern (--pumpkin with glowing --glow face),
 Wisp (--ecto flame), Ghost (white-violet with --ecto glow), Harvest Moon (large pale yellow-violet disc). Radius grows about 1.32x per level.
+Levels 5 to 8 also get a soft halo with a slow candle flicker. In Plain mode each level is a flat disc in its tint with its level number, drawn upright.

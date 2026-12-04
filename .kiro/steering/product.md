@@ -19,9 +19,15 @@ Two Harvest Moons that touch vanish for a big bonus.
 
 ## Non-negotiables
 - Fully playable with keyboard only, and with touch.
-- A "Plain mode" that removes glow, particles, screen shake, and audio, without changing gameplay.
+- A "Plain mode" that draws items as numbered discs and removes glow, particles, screen shake, decorative motion, and audio, without changing gameplay.
 - No data is collected or sent anywhere. No network calls at runtime.
-- All art and sound are procedural (SVG, CSS, Canvas, Web Audio). No third-party art or audio files.
+- Item art, scenery, and sound are procedural (SVG, CSS, Canvas, Web Audio). No image or audio files.
+- The only third-party art is open-source icon path data, vendored unmodified in `src/icons/` with its license and credited in README.md: Lucide (ISC) for UI icons, game-icons.net (CC BY 3.0) for Halloween silhouettes. Add an icon only from these sets, with its author.
+
+## Experience
+- A merge guide shows the whole chain and the points per merge; tiers 5 to 8 unlock per Run with a toast.
+- Motion explains the rules: merged items flow into the new one, a ring spreads from the spot, points rise from it, a landing ghost shows where the item will settle.
+- Danger is readable: the doom line heats up, a countdown badge, outlines on the items that are too high, a heartbeat.
 - No flashing faster than 3 times per second.
 
 ## Out of scope

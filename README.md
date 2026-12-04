@@ -2,11 +2,18 @@
 
 *Drop. Merge. Don't wake the dead.*
 
-A haunted drop-and-merge game for the browser. Drop spooky items into a jar. Two of the same kind that touch merge into the next one up the chain. Keep the pile below the dashed doom line: if any item stays above it for 2 seconds, the dead wake up and the run ends.
+A haunted drop-and-merge game for the browser. A spider lowers spooky items into a glass jar in a moonlit graveyard. Two of the same kind that touch merge into the next one up the chain. Keep the pile below the dashed doom line: if any item stays above it for 2 seconds, the dead wake up and the run ends.
+
+What you see and hear:
+
+- **A merge guide** beside the jar shows the whole chain and the points for each step. The upper tiers unlock as you reach them, with a "New tier" toast over the jar.
+- **Motion that explains the game.** The two merged items flow into a bigger one, a ring spreads from the spot, and the points rise from exactly where they were scored. A dashed ghost shows where the current item will land.
+- **Danger you can read.** The warm doom line heats up, a skull badge counts down the seconds, the items that are too high get dashed outlines, and a heartbeat quickens.
+- **A procedural soundscape.** Wind, a low drone, and distant bells under the game; merge chimes that climb as you chain merges; a whoomph for lanterns, a theremin for ghosts, a choir for the moon; three bell tolls at game over.
 
 Built with [Kiro](https://kiro.dev) for Kiroween 2026 (Costume Contest).
 
-![Jack-o-Merge mid-game: pumpkins, jack-o'-lanterns, and a ghost in a glowing violet jar](docs/screenshot.png)
+![Jack-o-Merge mid-game: a wisp and jack-o'-lanterns in a glass jar under a full moon, the score panel on the left, the merge guide on the right, and a "New tier: Wisp" toast](docs/screenshot.png)
 
 ## The merge chain
 
@@ -26,9 +33,9 @@ The whole game can be played with only the keyboard or only touch.
 
 ## Settings
 
-- **Plain mode** removes glow, particles, screen shake, fog, and sound. Gameplay is identical: the rules code never reads settings.
-- **Sound** turns audio on or off.
-- If your system asks for **reduced motion**, the game drops shake and fog drift, and new items fade in instead of popping.
+- **Plain mode** draws the items as numbered discs and removes glow, particles, screen shake, fog, bats, decorative motion, and sound. Gameplay is identical: the rules code never reads settings.
+- **Sound** turns audio on or off. Audio also pauses while the tab is hidden.
+- If your system asks for **reduced motion**, the game drops shake, fog drift, bats, rings, and floating motion; new items fade in instead of popping, and interface animations become short fades.
 
 Settings and your best score are saved in `localStorage` on your device. Nothing else is stored, nothing is sent anywhere, and the game makes no network requests after it loads.
 
@@ -58,8 +65,8 @@ URL options:
 
 - **Vite + TypeScript (strict)**, Canvas 2D rendering, **Matter.js** physics, no UI framework.
 - `src/engine/`: the rules as pure functions (items, seeded RNG, merging, contact timing, scoring, game over), with no DOM or physics imports.
-- `src/physics/`: the Matter.js jar. `src/render/`: procedural art, effects, and the renderer. `src/audio/`: a Web Audio synth. `src/ui/`: HUD, settings, dialogs, input. `src/game.ts` runs the state machine and a fixed 60 Hz physics step.
-- All art is drawn in code from the design tokens in `src/styles/tokens.css`; all sound is synthesized. There are no image or audio files (`docs/screenshot.png` is a screenshot of the game, for this README).
+- `src/physics/`: the Matter.js jar. `src/render/`: procedural item art, the graveyard scene, effects, and the renderer. `src/audio/`: a Web Audio synth with a generated reverb. `src/ui/`: HUD, merge guide, settings, dialogs, input, and Web Animations helpers. `src/icons/`: vendored open-source icons. `src/game.ts` runs the state machine and a fixed 60 Hz physics step.
+- Item art and scenery are drawn in code from the design tokens in `src/styles/tokens.css`; all sound is synthesized. The only third-party art is icon path data from Lucide and game-icons.net, copied unmodified into `src/icons/` with its licenses. There are no image or audio files (`docs/screenshot.png` is a screenshot of the game, for this README).
 
 ## Built with Kiro
 
@@ -79,6 +86,9 @@ The full development journal, including what Kiro got wrong and how it was fixed
 - [Matter.js](https://github.com/liabru/matter-js) by Liam Brummitt, MIT License.
 - [Inter](https://rsms.me/inter/) by The Inter Project Authors, SIL Open Font License 1.1, via Fontsource.
 - [Pirata One](https://fonts.google.com/specimen/Pirata+One) by Rodrigo Fuenzalida and Nicolas Massi, SIL Open Font License 1.1, via Fontsource.
+- [Lucide](https://lucide.dev) icons by Lucide Icons and Contributors, ISC License; the lock icon is derived from [Feather](https://feathericons.com) by Cole Bemis, MIT License.
+- [Pumpkin lantern](https://game-icons.net/1x1/lorc/pumpkin-lantern.html), [Spider web](https://game-icons.net/1x1/lorc/spider-web.html), and [Hanging spider](https://game-icons.net/1x1/lorc/hanging-spider.html) by Lorc, from [game-icons.net](https://game-icons.net), [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).
+- Full icon license texts: [`src/icons/LICENSES.md`](src/icons/LICENSES.md).
 - [fast-check](https://github.com/dubzzz/fast-check) by Nicolas Dubien, MIT License.
 - [Vite](https://vite.dev) and [Vitest](https://vitest.dev), MIT License. [TypeScript](https://www.typescriptlang.org), Apache License 2.0.
 

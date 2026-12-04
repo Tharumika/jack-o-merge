@@ -49,6 +49,16 @@ Notes kept while building, for the Kiroween 2026 write-up. One or two lines per 
 - The first stress test (`?stress=60` dropping 60 items at once) measured the wrong thing: merges collapsed 90 dropped items to about 25 within seconds. Changed it to keep topping the jar up to the target. A later 5-second measurement also overlapped a game over (physics stops), so the final measurement starts as soon as the jar holds 58 or more items and lasts 2.5 s.
 - The how-to list on the start screen used a CSS grid, but the `<kbd>` keys became separate grid cells and broke the layout at 320 px. Caught on a headless 320x568 screenshot; fixed by wrapping each description.
 - Sound stayed shown as "On" while Plain mode silenced it. Now Sound shows Off and is disabled while Plain mode is on.
+- The first danger cues (countdown, heartbeat) would have fired on every drop: each new item passes the doom line while it falls. A throwaway test measured the peak doom progress of a falling item at 0.23 (about 470 ms), so the cues start at 0.35.
+- Plain mode's numbered discs rolled with the physics, so the numbers were often upside down. They are now drawn upright; physics is unchanged.
+- The first phone layout wrapped the title onto two lines and pushed the Start button out of the board at 390x844. Caught on a headless screenshot; phones now get an icon-only header and a one-line hint instead of the how-to list.
+- In a heavy chain the floating "+N" chips beside the score stacked into an unreadable pile. Gains within 350 ms now share one chip that counts up.
+
+## UI and sound redesign (vibe session, after the spec was done)
+- Asked for a "modern, interactive, spooky" UI with open-source parts and better sound. Kiro used web search to check licenses and sources (Lucide ISC, game-icons.net CC BY 3.0 per icon author, Kenney Graveyard Kit is 3D so not used), then updated `product.md`, `design-system.md`, `structure.md`, and `tech.md` so the new rules are written down.
+- The sandbox had no network, so `npm install animejs lucide` was impossible. Lucide icon nodes were vendored from a local copy of the published package; the three Lorc icons came through the Iconify JSON API with `web_fetch`. UI motion uses the Web Animations API behind `src/ui/motion.ts`, so a library can replace it in one file.
+- Each icon author was checked on its game-icons.net page before use; "bat" turned out to be by Delapouite, not Lorc, so the bats are drawn in code instead.
+- Five commits, each building and passing tests: audio, icons, board scene and merge motion, interface, docs.
 
 ## Verification without a mouse
 - Kiro drove headless Chrome through the Chrome DevTools Protocol (a ~100-line Node script, no extra packages): Enter to start, held arrow keys, Space to drop, 70 to 220 drops per run, screenshots, console errors, and every network request. Results: merges score, no exceptions, only same-origin asset requests, no horizontal scroll at 1280 px.
