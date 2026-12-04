@@ -103,7 +103,7 @@ Tasks marked `*` are optional. Property tests for `src/engine/` are required. Fi
     - _Requirements: 7.2, 7.4, 7.5_
   - Commit `feat: audio, plain mode, reduced motion`.
 
-- [ ] 12. Accessibility and responsive pass
+- [x] 12. Accessibility and responsive pass
   - Full run with keyboard only and with touch only; focus rings on every control; 44 px targets; no horizontal scroll from 320 to 1920 px
   - _Requirements: 8.1, 8.2, 8.3, 8.4, 8.6, 8.8_
 

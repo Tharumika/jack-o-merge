@@ -51,6 +51,7 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  white-space: nowrap;
   padding: 8px 8px 8px 16px;
   font-size: 0.875rem;
   color: var(--text);
@@ -216,6 +217,8 @@ body {
   border-radius: 12px;
   text-align: center;
   background: color-mix(in srgb, var(--void) 78%, transparent);
+  /* Never grow past the board, even on the smallest screens. */
+  overflow-y: auto;
 }
 
 .overlay[hidden] {
@@ -251,9 +254,14 @@ body {
   box-shadow: 0 0 0 1px var(--border);
 }
 
+.how-to li {
+  display: grid;
+  grid-template-columns: 4.5em 1fr;
+  column-gap: 8px;
+  align-items: baseline;
+}
+
 .how-key {
-  display: inline-block;
-  min-width: 4.5em;
   font-weight: 600;
   color: var(--glow);
 }
@@ -394,6 +402,36 @@ kbd {
   /* The name stays visible on phones too (Req 3.2). */
   .next-name {
     min-width: 4.5em;
+  }
+}
+
+/* Short or very narrow screens: a compact start screen that fits a small jar. */
+@media (max-height: 700px), (max-width: 360px) {
+  .overlay {
+    gap: 8px;
+    padding: 12px;
+  }
+  /* The header already shows the title. */
+  #start-title {
+    display: none;
+  }
+  .toggle {
+    padding: 6px 6px 6px 12px;
+    font-size: 0.8125rem;
+  }
+  .stat-next .next-name {
+    min-width: 0;
+  }
+  .overlay-title {
+    font-size: 2.25rem;
+  }
+  .tagline {
+    font-size: 1rem;
+  }
+  .how-to {
+    padding: 8px 12px;
+    gap: 2px;
+    font-size: 0.875rem;
   }
 }
 
